@@ -124,6 +124,18 @@ Blocked or ambiguous → comment on the Notion task, move it to `Blocked`, menti
 | Design | [Brand book](https://app.notion.com/p/3c6bd3bd193b8070be4bc17609c8fd55) · [UX Flows](https://app.notion.com/p/3c6bd3bd193b809284b7ddce7d4158ed) · [Prototipo](https://app.notion.com/p/3c6bd3bd193b80f09061f4b8536e3cdf) |
 | Decisions log | [Decisiones](https://app.notion.com/p/3c6bd3bd193b80cdb900d70b301ac9c9) |
 
+## Context
+
+Context is split by who writes it and when it expires. Read before planning, don't duplicate.
+
+| What | Where | Rule |
+|---|---|---|
+| How it is (structure) | [`context/structure.md`](context/structure.md) → generated graph (not versioned) | Generated, never hand-written. |
+| What it is for (business) | [`context/business.md`](context/business.md) | Short; full docs live in Notion. |
+| Why (decisions) | [`decisions/`](decisions/) | One ADR per decision. Never edit, supersede. |
+| How it must be (specs) | [`specs/`](specs/) | One per task, human-reviewed before code. |
+| What not to repeat | [`learnings/`](learnings/) | One line per trap; confirmed twice → promote into this file. |
+
 ## Skills
 
 Procedures with templates, in `.agents/skills/` (Claude Code: `.claude/skills`). Load one only when the task needs it.
