@@ -28,18 +28,20 @@ their reports say.
 
 # 4. Size
 Estimate with context/estimation.md, using the reports. Show the sum factor by
-factor. Open unknowns are not a reason to stop: the rubric already scores them.
+factor, then the Fibonacci value it rounds to (e.g. `4 → 3 SP`). Open unknowns
+are not a reason to stop: the rubric already scores them.
 Ask the human only if the scouts contradict each other, or an unknown is a
 product decision that no code can answer.
 
-# 5. Decide the path (decisions/0004)
+# 5. Decide the path (decisions/0004), using the Fibonacci estimate
 - 5 SP or more → technical spec first.
 - Fewer than 5 SP → direct implementation.
+If the estimate is above 13 SP, say it must be split and stop.
 Announce the path; do not start it.
 
 # 6. Answer (under 25 lines)
 READY: restatement, the two reports condensed to one line each, the estimate
-with its sum, and the path.
+with its sum and Fibonacci value, and the path.
 NOT READY: numbered questions in check order, each prefixed with the failed
 check in brackets, e.g. `2. [test cases] No test cases: which ones?`.
 Never invent a missing criterion or test case.
