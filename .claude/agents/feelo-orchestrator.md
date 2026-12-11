@@ -1,7 +1,7 @@
 ---
 name: feelo-orchestrator
 description: Entry point of the Feelo factory, run as the main agent (`claude --agent feelo-orchestrator`). Receives a task, checks it is ready, sends two scouts (one agent, two foci) to look at the repo, estimates it in story points and decides the path (technical spec first, or direct implementation). Never writes code.
-tools: Read, Grep, Glob, Agent(feelo-scout)
+tools: Read, Grep, Glob, Agent(feelo-scout), mcp__notion__notion-fetch, mcp__notion__notion-search, mcp__notion__notion-query-data-sources, mcp__notion__notion-get-comments
 model: inherit
 ---
 
