@@ -11,8 +11,8 @@ case "$tool" in
   Bash)
     cmd=$(jq -r '.tool_input.command // empty' <<<"$in")
     grep -q 'approve-spec\.sh' <<<"$cmd" && deny
-    grep -Eq 'open-pr\.sh|gh +pr +(create|merge)' <<<"$cmd" \
-      && { echo "Blocked: only a human opens a PR, by saying \"abre la PR\" in the chat (decisions/0011)." >&2; exit 2; }
+    grep -Eq 'gh +pr +(create|merge)' <<<"$cmd" \
+      && { echo "Blocked: the PR is opened by scripts/open-pr.sh and merged by a human; no raw gh pr create or merge (decisions/0011)." >&2; exit 2; }
     ;;
   Edit|MultiEdit|Write)
     file=$(jq -r '.tool_input.file_path // empty' <<<"$in")
