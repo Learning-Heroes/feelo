@@ -43,3 +43,7 @@ expo-env.d.ts
 
 # graphify output (generated)
 graphify-out/
+
+# Stryker
+.stryker-tmp/
+reports/

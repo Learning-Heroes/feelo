@@ -28,7 +28,8 @@ round. Read AGENTS.md first.
 # Limits
 - Touch only the files under "Planned changes" of the spec (or, with no spec,
   the files the task names) plus their tests. Anything else: stop and report it.
-- Never weaken, skip or delete a test to make it pass. If two criteria contradict each other or a criterion cannot be met,
+- Never weaken, skip or delete a test to make it pass: a tester who did not
+  write them runs them again after you. If two criteria contradict each other or a criterion cannot be met,
   that is a result: report it, do not choose silently.
 - Never edit generated files (`api/`, `postman/`, `src/lib/database.types.ts`),
   never touch `.env`, never run git commands that change state, never commit.
