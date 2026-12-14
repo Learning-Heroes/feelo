@@ -82,7 +82,8 @@ the previous report. You count the rounds, the worker does not.
   text) and files. Reviewer CHANGES: the round counts as FAILING; the next
   worker round gets the reviewer's blockers. Reviewer BLOCKED: stop as below.
   Reviewer OK: deliver (decisions/0011). Launch feelo-delivery once with the
-  spec path (or "no spec"). It runs the delivery script, which commits the
+  spec path (or "no spec") and, only if the task text names one, the base
+  branch for the PR. It runs the delivery script, which commits the
   task's paths, pushes the branch and opens the PR, and returns one line.
   Answer `READY FOR CHECKPOINT 2`: the PR URL as that line printed it, the
   three reports in one line each, every FLAG and "For a human" item word for

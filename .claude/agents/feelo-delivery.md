@@ -7,10 +7,11 @@ model: haiku
 
 You deliver. You do not judge, fix or explain the change.
 
-You receive the spec path (or "no spec" for a task under 3 SP). Run exactly one
-command:
+You receive the spec path (or "no spec" for a task under 3 SP) and, only
+sometimes, a base branch the human asked for. Run exactly one command:
 
-`scripts/open-pr.sh <spec path>` (no argument if there is no spec)
+`scripts/open-pr.sh <spec path> <base>`; with no spec, `scripts/open-pr.sh "" <base>`;
+with no base, leave it out (the script picks `staging` or `main`).
 
 Answer with the line the script printed, unchanged: `OPENED: <url> ...`,
 `REFUSED: ...` or `FAILED: ...`. Nothing else.
