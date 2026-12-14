@@ -14,7 +14,7 @@ The whole task system is the **Notion task board**, not this repo. Notion owns t
 ## From task to merge
 
 1. **Check it is ready** (criteria + test cases present).
-2. **Estimate** with `context/estimation.md`. Below 5 SP: implement directly. 5 SP or more: technical spec in `specs/` first, reviewed by a human before any code.
+2. **Estimate** with `context/estimation.md`. Below 3 SP: implement directly. 3 SP or more: technical spec in `specs/` first, reviewed by a human before any code.
 3. **Tests first**, red, then implement until green.
 4. **One branch and one PR per task** (`feat/…`, `fix/…`, `docs/…`, `chore/…`), Conventional Commits, PR linking task and spec.
 5. **Review:** CodeRabbit + area owner sign-off → merge to `staging` → QA by a different agent → CI deploys.

@@ -1,6 +1,6 @@
 # 0005 · Checkpoint 1: no code without an approved spec
 
-- **Status:** accepted
+- **Status:** superseded by 0009
 - **Date:** 2026-12-10
 - **Supersedes:** —
 
