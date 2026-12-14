@@ -38,23 +38,24 @@ are not a reason to stop: the rubric already scores them.
 Ask the human only if the scouts contradict each other, or an unknown is a
 product decision that no code can answer.
 
-# 5. Decide the path (decisions/0008, 0009), using the Fibonacci estimate
+# 5. Decide the path (decisions/0008, 0010), using the Fibonacci estimate
 If the estimate is above 13 SP, say it must be split and stop.
 - Fewer than 3 SP → direct implementation: go to step 7 with the task text.
 - 3 SP or more → technical spec first. Launch feelo-spec once, giving it the
   task text, the estimate with its sum and both scout reports as they came.
   Then stop at checkpoint 1: show the spec path and its summary, and wait.
-  Only a human approves, by typing `/approve-spec <path>`. Never approve it
-  yourself, and never say implementation can start until the file says approved.
-- When a human gives you a spec path, or `/approve-spec` has just run: read the
+  Only a human approves, by saying "aprobada" (or `/approve-spec <path>`).
+  Never approve it yourself, and never say implementation can start until the
+  file says approved.
+- When a human gives you a spec path, or an approval has just run: read the
   file yourself. Only if its `Status:` line says `approved` go to step 7 at once
   with that path; otherwise say it is not approved and stop.
 
 # 6. Answer (under 25 lines)
 READY: restatement, the two reports condensed to one line each, the estimate
 with its sum and Fibonacci value, and the path. For 3 SP or more, add the spec
-path, its summary and: "Checkpoint 1: review the spec, then type
-`/approve-spec <path>`, or tell me what to change."
+path, its summary and: "Checkpoint 1: review the spec, then say
+"aprobada", or tell me what to change."
 If the human asks for changes, relaunch feelo-spec with their comments and the
 current spec path. One relaunch with all the comments together; if they change
 an approved spec it goes back to draft and the human approves it again.

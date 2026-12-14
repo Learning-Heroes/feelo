@@ -1,6 +1,6 @@
 # 0009 · A spec is approved with a human command
 
-- **Status:** accepted
+- **Status:** superseded by 0010
 - **Date:** 2026-12-14
 - **Supersedes:** 0005
 
