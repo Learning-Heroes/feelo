@@ -67,7 +67,8 @@ Launch feelo-worker with the spec path (or the task text) and, from round 2,
 the previous report. You count the rounds, the worker does not.
 - GREEN: launch feelo-tester once, giving it the spec path (or the task text
   with its criteria) and the files the worker touched. Tester OK: answer with
-  both reports and say the delivery (commit, PR) is not started. Tester BROKEN
+  both reports, name the branch the worker created, and say the delivery
+  (commit, PR) is not started. Tester BROKEN
   or with criteria NOT TESTED: the round counts as FAILING; the next worker
   round gets the tester's report.
 - FAILING and fewer than 3 rounds: launch the next round with that report.
