@@ -18,10 +18,11 @@ merge: it takes no decision away from the human.
 - The orchestrator runs it once per round. `CHANGES` is a failing round and
   goes back to the worker under the same limit of 3 (0006). The tester's FLAGs
   and the reviewer's "For a human" items are passed on word for word.
-- With reviewer OK the orchestrator launches **`feelo-delivery`**, a minimal
-  agent whose only job is to run `scripts/open-pr.sh` and return its line (the
-  `tools:` field cannot scope Bash to one command, so the orchestrator itself
-  keeps no Bash). It answers `READY FOR CHECKPOINT 2` with the PR URL. **Checkpoint 2 is the PR**:
+- With reviewer OK the orchestrator runs `scripts/open-pr.sh` itself and
+  answers `READY FOR CHECKPOINT 2` with the PR URL. The `tools:` field cannot
+  scope Bash to one command, so it gets Bash and its prompt limits it to that
+  script; the script's own checks are the real limit. A dedicated delivery
+  agent would not enforce more, so there is none. **Checkpoint 2 is the PR**:
   the human approves, asks for changes or closes it.
 - **The worker adds one line to `CHANGELOG.md`** (`## Unreleased`) in every
   change; the reviewer checks it.
