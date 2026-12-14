@@ -1,6 +1,6 @@
 # 0004 · Technical spec first from 5 story points
 
-- **Status:** accepted
+- **Status:** superseded by 0008
 - **Date:** 2026-12-10
 - **Supersedes:** —
 

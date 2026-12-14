@@ -2,7 +2,7 @@
 
 How the orchestrator turns the scouts' reports into story points. Visible on
 purpose: when an estimate looks wrong, fix the rubric, not the answer.
-The threshold (5 SP) is decided in `decisions/0004-*`.
+The threshold (3 SP) is decided in `decisions/0008-*`.
 
 | Factor | Points |
 |---|---|
@@ -18,8 +18,8 @@ Minimum 1 SP. Always show the sum, factor by factor.
 
 Story points are Fibonacci: **1, 2, 3, 5, 8, 13, 21**. The rubric sum is a raw
 score; round it to the nearest Fibonacci value, and that value is the estimate
-(`4` is the only tie and goes down to `3`, so a raw 5 or more is exactly 5 SP or
-more and the 5 SP threshold keeps its meaning). Always show both: the sum and
+(`4` is the only tie and goes down to `3`, so a raw 3 or more is exactly 3 SP or
+more and the 3 SP threshold keeps its meaning). Always show both: the sum and
 the Fibonacci value, e.g. `4 → 3 SP`.
 
 | Raw sum | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9–10 | 11–17 | 18+ |
