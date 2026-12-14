@@ -15,6 +15,10 @@ round. Read AGENTS.md first.
 - Task text given: it must be under 3 SP and carry its criteria and test cases.
   If not, answer `REFUSED:` and say what is missing.
 - "Done" is the task's acceptance criteria, nothing else.
+- Prerequisites: if the spec (Scope, Risks) or the task names one that must
+  already be on the branch (another task merged, a dependency, a file), check
+  it now. Missing: answer `REFUSED: prerequisite <what> missing` and stop. Do
+  this before creating any branch, so a refusal leaves nothing behind.
 
 # Branch
 Work never happens on the branch the human is standing on.
