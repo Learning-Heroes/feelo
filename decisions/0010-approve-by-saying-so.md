@@ -11,14 +11,18 @@ approves. What matters is who triggers the approval, not which words.
 
 ## Decision
 - A `UserPromptSubmit` hook (`.claude/hooks/approve-on-prompt.sh`) runs on the
-  human's message. When the whole message is `aprobada` (also `apruebo`,
-  `aprobado`, `approved`, `approve`), optionally followed by `specs/<slug>.md`,
-  it approves that spec with `scripts/approve-spec.sh`, which sets
-  `Status: approved` and records `Approved-by: <git user>, <date>`.
-- Without a path it approves the only spec in `draft`. With none or several it
-  approves nothing and says so.
-- It only matches the whole message, so a sentence that mentions approval
-  ("¿está aprobada la spec?") does nothing.
+  human's message. When a short message (up to 90 characters) says a spec is
+  approved (`aprobada`, `aprobado`, `apruebo`, `approved`...), it approves that
+  spec with the approval script, which sets `Status: approved` and records
+  `Approved-by: <git user>, <date>`.
+- Which spec: a `specs/<slug>.md` path anywhere in the message; else the only
+  spec in `draft` whose name shares a word with the message ("spec de google
+  aprobada"); else the only draft there is. If it is not clear, or none is in
+  draft, it approves nothing and says so.
+- It ignores questions, negations and conditions (`?`, `no`, `sin`, `cuando`,
+  `si`, `todavía`, `falta`...) and anything long, so "¿está aprobada?" or "no
+  está aprobada todavía" do nothing. When in doubt it does nothing; the human
+  can always add the path.
 - The hook hands the orchestrator the result and the orchestrator goes straight
   to the worker loop (0006), after reading the file itself.
 - `/approve-spec` and editing the line by hand still work. The block on agent
@@ -29,5 +33,7 @@ approves. What matters is who triggers the approval, not which words.
 
 ## Consequences
 - The approval is one word in the chat and an attributed line in git.
-- Anything the human types as a message counts as theirs: a pasted message that
-  is exactly "aprobada" approves too. Paste with care.
+- Anything the human types as a message counts as theirs: a pasted short text
+  that says a spec is approved approves too. Paste with care.
+- A false negative costs one more message; a false positive would approve
+  something unread, so the guards lean towards doing nothing.

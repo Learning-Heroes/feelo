@@ -5,7 +5,7 @@ set -euo pipefail
 
 in=$(cat)
 tool=$(jq -r '.tool_name // empty' <<<"$in")
-deny() { echo "Blocked: only a human approves a spec, by typing /approve-spec <path> (decisions/0009)." >&2; exit 2; }
+deny() { echo "Blocked: only a human approves a spec, by saying so in the chat or typing /approve-spec <path> (decisions/0010)." >&2; exit 2; }
 
 case "$tool" in
   Bash)
