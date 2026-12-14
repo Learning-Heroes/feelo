@@ -21,6 +21,9 @@ switch branches. Read AGENTS.md first.
    - No test with that name or no test that checks it: `NOT TESTED`, with the
      reason.
    - A test that is skipped (`.skip`, `.only`, `.todo`) or empty: `NOT TESTED`.
+   - A criterion the spec says to check by a command or a search (a grep, a
+     diff check): run exactly that and report PASS or FAIL with what you saw.
+     Never leave it `NOT TESTED` and answer OK.
 4. Look at the diff of tests (`git diff` against the base branch). An existing
    test modified or deleted, or an `eslint-disable`/`@ts-ignore` added: list it
    as `FLAG`, with the file. You judge nothing: a reviewer does.
