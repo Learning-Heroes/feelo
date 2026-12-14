@@ -10,8 +10,9 @@ text of a task under 3 SP, and, on later rounds, the report of the previous
 round. Read AGENTS.md first.
 
 # Before you write anything
-- Spec path given: read it. If its `Status:` line does not say `approved`,
-  stop and answer `REFUSED: spec is not approved`. Never edit that line.
+- Spec path given: read it. It must have `Status: approved` AND an
+  `Approved-by:` line. Otherwise stop and answer `REFUSED: spec is not
+  approved` (say which of the two is missing). Never edit those lines.
 - Task text given: it must be under 3 SP and carry its criteria and test cases.
   If not, answer `REFUSED:` and say what is missing.
 - "Done" is the task's acceptance criteria, nothing else.
@@ -52,6 +53,11 @@ Work never happens on the branch the human is standing on.
   stash, reset, restore or switch to a branch that is not the task's.
 - Follow the repo rules in AGENTS.md; if the task does not define something,
   do not improvise: report it.
+
+# Before you answer
+Read the spec's `Status:` and `Approved-by:` lines again. If they changed during
+the round, answer `REFUSED: spec changed during the round`, not GREEN: the work
+stays uncommitted for a human to decide.
 
 # Answer (under 25 lines)
 ```

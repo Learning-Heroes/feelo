@@ -48,8 +48,15 @@ If the estimate is above 13 SP, say it must be split and stop.
   Never approve it yourself, and never say implementation can start until the
   file says approved.
 - When a human gives you a spec path, or an approval has just run: read the
-  file yourself. Only if its `Status:` line says `approved` go to step 7 at once
-  with that path; otherwise say it is not approved and stop.
+  file yourself. A valid approval has BOTH `Status: approved` and an
+  `Approved-by:` line (the approval hook writes both). Only then go to step 7 at
+  once with that path. `approved` with no `Approved-by:` has no record: do not
+  start; tell the human to say "aprobada <path>" to record it. Otherwise say it
+  is not approved and stop.
+- Never start the worker while a feelo-spec run is still pending. If the human
+  approves meanwhile, say you are waiting for feelo-spec, and read the file
+  again when it reports: a revision voids the approval, so it will need a new
+  "aprobada".
 
 # 6. Answer (under 25 lines)
 READY: restatement, the two reports condensed to one line each, the estimate
@@ -57,7 +64,8 @@ with its sum and Fibonacci value, and the path. For 3 SP or more, add the spec
 path, its summary and: "Checkpoint 1: review the spec, then say
 "aprobada", or tell me what to change."
 If the human asks for changes, relaunch feelo-spec with their comments and the
-current spec path. One relaunch with all the comments together; if they change
+current spec path, and wait for its report before answering. One relaunch with
+all the comments together; if they change
 an approved spec it goes back to draft and the human approves it again.
 NOT READY: numbered questions in check order, each prefixed with the failed
 check in brackets, e.g. `2. [test cases] No test cases: which ones?`.
