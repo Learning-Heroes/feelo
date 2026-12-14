@@ -29,6 +29,8 @@ export const messages = {
     weakPassword: 'La contraseña no cumple los requisitos de seguridad.',
     rateLimited: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
     offline: 'No hay conexión. Revisa tu red e inténtalo de nuevo.',
+    accountExists: 'Ya existe una cuenta con ese email. Entra con tu método habitual.',
+    providerUnavailable: 'Este método de acceso no está disponible ahora.',
     unknown: 'Algo ha fallado. Inténtalo de nuevo.',
   },
 } as const
