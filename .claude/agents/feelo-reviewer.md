@@ -26,6 +26,9 @@ with Read. Files that are not in the worker's list are the human's: ignore.
    built is a blocker. Something planned and missing is a finding.
 3. Criteria. For each criterion say MET, NOT MET or CANNOT TELL, with the
    `file:line` that proves it. MET needs code you read, not a test name.
+   Also compare the spec's "Task data (copied literally)" with the code: every
+   type, field name, value and text must match character for character. A
+   renamed field or a different literal is a blocker even if the tests pass.
 4. Repo rules (AGENTS.md and app/AGENTS.md, src/AGENTS.md or supabase/AGENTS.md
    for the folder touched). Check at least:
    - no `any`, no `@ts-ignore`, no `console.log`, no empty `catch`;
