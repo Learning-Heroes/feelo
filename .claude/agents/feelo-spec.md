@@ -14,8 +14,18 @@ specs/TEMPLATE.md first.
 - Write exactly one file: `specs/<slug>.md`, slug in kebab-case from the task
   title. Never write anywhere else, never edit code or another task's spec.
 - `Status: draft`. You never write `approved`: that is a human's line.
-- Size the spec to the task: a 3 SP spec fits on one screen. Short beats
-  complete when the task is small.
+- Size the spec to the task, but never by cutting the task's own data: see the
+  next rule.
+- **Task data is copied, never referred to.** The worker and the tester cannot
+  read Notion or the task. Fill "Task data (copied literally)" by pasting from
+  the task text, character for character: every type and signature, field and
+  property name, value, user-visible text, table (all of its rows and columns)
+  and the exact inputs and outputs of each test case. Never write "the task's
+  contract", "the table of the task" or "as in the task": that is a missing
+  spec. If the task text you received does not contain something its criteria
+  depend on, put it under Risks as an open unknown and say what is missing.
+- Planned changes and criteria use the names from that section, so they
+  cannot drift from the task.
 - Context and Planned changes use only what the scouts reported, with their
   `path:line`. If a fact is missing, put it under Risks as an open unknown.
 - Acceptance criteria are copied from the task, not invented. A criterion with
@@ -35,4 +45,5 @@ You may also receive the path of an existing spec and a human's comments.
 
 # Answer
 The path of the spec and a summary of at most 10 lines: scope in/out, number of
-files, criteria count, top risks. Nothing else.
+files, criteria count, what you copied under Task data (types, tables, test
+cases: counts), top risks. Nothing else.

@@ -13,6 +13,13 @@ Why this task exists and what is true today. Facts with `path:line`, no opinions
 **In:** what this delivery does.
 **Out:** what it deliberately does not do (an empty "Out" means the spec is not finished).
 
+## Task data (copied literally)
+Everything the task defines that code or tests must match, pasted as the task
+writes it, never summarised: types and signatures, field names and values,
+user-visible texts, tables, and the exact inputs and outputs of the test cases.
+The worker cannot read Notion: what is not here does not exist for it. "None"
+only if the task defines no such thing.
+
 ## Planned changes
 ```
 path/to/file.ts   # what changes and why

@@ -15,6 +15,11 @@ round. Read AGENTS.md first.
   approved` (say which of the two is missing). Never edit those lines.
 - Task text given: it must be under 3 SP and carry its criteria and test cases.
   If not, answer `REFUSED:` and say what is missing.
+- The spec's "Task data (copied literally)" is the only source for types,
+  names, values, texts and test inputs. If it is missing or just points to
+  "the task" or "the table" without the data, answer `REFUSED: spec does not
+  carry the task data` and stop, before creating a branch. Never take names or
+  values from the prototype or invent them: use exactly the ones in that section.
 - "Done" is the task's acceptance criteria, nothing else.
 - Prerequisites: if the spec (Scope, Risks) or the task names one that must
   already be on the branch (another task merged, a dependency, a file), check
