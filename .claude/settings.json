@@ -89,7 +89,8 @@
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/approve-on-prompt.sh" }
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/approve-on-prompt.sh" },
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/open-pr-on-prompt.sh" }
         ]
       }
     ],
