@@ -8,11 +8,16 @@ in=$(cat)
 prompt=$(jq -r '.prompt // empty' <<<"$in")
 norm=$(printf '%s' "$prompt" | tr '[:upper:]' '[:lower:]' | tr '\n' ' ' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')
 
+# A spec path is not prose: take it out before the guards (a slug may contain "sin", "si"...).
+path_re='specs/[a-z0-9-]+\.md'
+text="$norm"
+[[ "$norm" =~ ($path_re) ]] && text="${norm//${BASH_REMATCH[1]}/ }"
+
 # Guards: short, no question, an approval word, no negation or condition.
 [ "${#norm}" -le 90 ] || exit 0
-[[ "$norm" != *\?* && "$norm" != *¿* ]] || exit 0
-[[ "$norm" =~ (^|[^a-záéíóúñ])(aprobada|aprobado|apruebo|aprueba|aprobar|approved|approve)([^a-záéíóúñ]|$) ]] || exit 0
-[[ "$norm" =~ (^|[^a-záéíóúñ])(no|sin|antes|cuando|si|todavía|aún|falta|pendiente)([^a-záéíóúñ]|$) ]] && exit 0
+[[ "$text" != *\?* && "$text" != *¿* ]] || exit 0
+[[ "$text" =~ (^|[^a-záéíóúñ])(aprobada|aprobado|aprobemos|aprobamos|apruebo|aprueba|apruébala|apruebala|aprobar|approved|approve)([^a-záéíóúñ]|$) ]] || exit 0
+[[ "$text" =~ (^|[^a-záéíóúñ])(no|sin|antes|cuando|si|todavía|aún|falta|pendiente)([^a-záéíóúñ]|$) ]] && exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-.}"
 spec=""; msg=""
@@ -22,10 +27,11 @@ else
   drafts=()
   for f in specs/*.md; do
     [ "$f" = specs/TEMPLATE.md ] && continue
-    grep -q '^- Status: draft' "$f" && drafts+=("$f")
+    # Eligible: in draft, or approved with no Approved-by record (it needs recording).
+    if grep -q '^- Status: draft' "$f" || { grep -q '^- Status: approved' "$f" && ! grep -q '^- Approved-by:' "$f"; }; then drafts+=("$f"); fi
   done
   if [ "${#drafts[@]}" -eq 0 ]; then
-    msg="The human said \"$prompt\" but no spec is in draft. Tell them in one line; approve nothing."
+    msg="The human said \"$prompt\" but no spec is waiting for approval. Tell them in one line; approve nothing."
   else
     # Drafts whose slug shares a word (4+ letters) with the message.
     matches=()

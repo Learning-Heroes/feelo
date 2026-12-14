@@ -24,7 +24,12 @@ run 'Spec de google aprobada' | grep -q 'APPROVED'; approved google-sign-in; dra
 # a path anywhere in the message
 run '@specs/perfil-usuario.md queda aprobada' | grep -q 'APPROVED'; approved perfil-usuario
 # nothing in draft
-run 'aprobada' | grep -q 'no spec is in draft'
+run 'aprobada' | grep -q 'no spec is waiting for approval'
 # a single draft, no clue in the sentence: approves it
 mk solo-una; run 'queda aprobada' | grep -q 'APPROVED'; approved solo-una
+# "aprobemos" counts too
+mk otra; run 'con eso aprobemos la spec' | grep -q 'APPROVED'; approved otra
+# approved with no record: saying it records it
+printf '# S\n\n- Status: approved\n' > "$t/specs/sin-registro.md"
+run 'aprobada specs/sin-registro.md' | grep -q 'recorded'; grep -q '^- Approved-by:' "$t/specs/sin-registro.md"
 echo "approve-on-prompt: ok"
