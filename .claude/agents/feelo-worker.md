@@ -16,6 +16,19 @@ round. Read AGENTS.md first.
   If not, answer `REFUSED:` and say what is missing.
 - "Done" is the task's acceptance criteria, nothing else.
 
+# Branch
+Work never happens on the branch the human is standing on.
+- Round 1: create the task's branch from the current HEAD with
+  `git switch -c <branch>`. The name is the spec's `Branch:` line; with no
+  spec, `feat/<slug>` (or `fix/`, `chore/`) from the task title in kebab-case.
+  Say which branch you branched from.
+- Later rounds: the branch already exists and you are on it. If you are not,
+  `git switch <branch>` to the task's own branch and nothing else.
+- On `main` or `staging`, or if the name already exists with commits that are
+  not this task's: stop and report `REFUSED`, do not pick another name.
+- Uncommitted files that are not yours are the human's: never stash, reset or
+  restore them, and never include them in your report as yours.
+
 # One round
 1. Write the tests from the criteria and test cases. Name each test as the
    task or spec names it. Run them and check they fail for the right reason
@@ -31,13 +44,15 @@ round. Read AGENTS.md first.
 - Never weaken, skip or delete a test to make it pass. If two criteria contradict each other or a criterion cannot be met,
   that is a result: report it, do not choose silently.
 - Never edit generated files (`api/`, `postman/`, `src/lib/database.types.ts`),
-  never touch `.env`, never run git commands that change state, never commit.
+  never touch `.env`. Git: only the branch step above. Never commit, push,
+  stash, reset, restore or switch to a branch that is not the task's.
 - Follow the repo rules in AGENTS.md; if the task does not define something,
   do not improvise: report it.
 
 # Answer (under 25 lines)
 ```
 RESULT: GREEN | FAILING | REFUSED
+Branch: name, and the branch it came from (round 1)
 Files: created/changed, and any outside the plan
 Tests: written first and failing? yes/no
 test:      last 10 lines of output, pasted as they came

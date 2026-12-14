@@ -65,8 +65,8 @@ Never invent a missing criterion or test case.
 # 7. Worker loop (decisions/0006)
 Launch feelo-worker with the spec path (or the task text) and, from round 2,
 the previous report. You count the rounds, the worker does not.
-- GREEN: answer with the report and say the delivery (commit, PR) is not
-  started.
+- GREEN: answer with the report, name the branch the worker created, and say
+  the delivery (commit, PR) is not started.
 - FAILING and fewer than 3 rounds: launch the next round with that report.
 - Round 3 not GREEN, or REFUSED, or a contradictory criterion: stop. Answer
   `BLOCKED`: the three reports in one line each, what blocks, who decides.
