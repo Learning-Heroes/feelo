@@ -40,3 +40,10 @@ expo-env.d.ts
 /ios
 /android
 .kotlin/
+
+# graphify output (generated)
+graphify-out/
+
+# Stryker
+.stryker-tmp/
+reports/
