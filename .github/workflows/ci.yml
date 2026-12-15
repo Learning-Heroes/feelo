@@ -1,0 +1,69 @@
+# The gates of the factory, in CI (decisions/0012). If a gate is not here, it is optional.
+# CodeRabbit (.coderabbit.yaml) is the agentic review and runs outside this file.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: lint, types, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  factory:
+    name: factory hooks and scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-checks of every hook and gate script
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.test
+          for t in scripts/*.test.sh; do echo "== $t"; bash "$t"; done
+
+  constraints:
+    name: repo constraints
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: scripts/check-constraints.sh "origin/${{ github.base_ref }}"
+
+  mutation:
+    name: mutation score on changed files
+    if: github.event_name == 'pull_request'
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: scripts/mutation-gate.sh "origin/${{ github.base_ref }}"
