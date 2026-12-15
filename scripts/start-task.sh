@@ -17,6 +17,9 @@ task="$(cd "$(dirname "$task")" && pwd)/$(basename "$task")"
 
 cd "$(git rev-parse --show-toplevel)"
 git rev-parse --verify -q "$base^{commit}" >/dev/null || refuse "base branch '$base' does not exist."
+# A worktree only sees what is committed in its base: without the coordinator there, the pane would fail.
+git cat-file -e "$base:.claude/agents/feelo-coordinator.md" 2>/dev/null \
+  || refuse "base '$base' has no .claude/agents/feelo-coordinator.md. Merge the factory into that base, or name a base that has it."
 
 main=$(git worktree list --porcelain | awk 'NR==1{print $2}')
 root="${FACTORY_WORKTREES:-$(dirname "$main")/$(basename "$main")-worktrees}"

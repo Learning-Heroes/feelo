@@ -12,7 +12,8 @@ repo="$tmp/feelo"; wt="$tmp/wt"
 git init -q -b main "$repo"; cd "$repo"
 git config user.email t@t; git config user.name t
 mkdir scripts; cp "$here"/scripts/{start-task,end-task,check-overlap}.sh scripts/
-echo base > file.txt; git add -A; git commit -qm base
+echo base > file.txt; git add -A; git commit -qm base; git branch old   # `old` has no coordinator
+mkdir -p .claude/agents; echo coordinator > .claude/agents/feelo-coordinator.md; git add -A; git commit -qm coordinator
 export FACTORY_WORKTREES="$wt" FACTORY_SKIP_INSTALL=1 FACTORY_MAX=2
 printf 'Add a thing.\n' > "$tmp/task.md"
 
@@ -38,6 +39,8 @@ refuses bash scripts/start-task.sh e-task main - </dev/null
 refuses bash scripts/start-task.sh a-task main "$tmp/task.md"
 refuses bash scripts/start-task.sh "Bad Slug" main "$tmp/task.md"
 refuses bash scripts/start-task.sh c-task nope "$tmp/task.md"
+refuses bash scripts/start-task.sh c-task old "$tmp/task.md"   # a base without the coordinator
+[[ "$out" == *feelo-coordinator.md* ]] || fail "refusal does not say what is missing: $out"
 refuses bash scripts/start-task.sh c-task main "$tmp/missing.md"
 
 # 3. The number of tasks in flight is capped.
