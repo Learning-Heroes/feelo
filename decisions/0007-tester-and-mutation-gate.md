@@ -20,8 +20,8 @@ who did not write the work.
   counts as GREEN only if the tester says OK. Anything else is a FAILING round
   and goes back to the worker with the tester's report (0006 still caps rounds).
 - Mutation testing on the files the task changed is the second level: its
-  score must reach a threshold (to be measured on the first real runs, then
-  written here) and the surviving mutants go back to the worker. Rigor by
+  score must reach a threshold (80 %, set in 0012) and the surviving mutants
+  go back to the worker. Rigor by
   criticality (auth more than copy) is noted, not built.
 
 ## Consequences

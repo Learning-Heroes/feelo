@@ -2,7 +2,8 @@
 name: feelo-tester
 description: Runs the tests of a change it did not write, in a clean context, and reports the result per acceptance criterion of the spec. Never edits code or tests. Verdict OK, BROKEN or BLOCKED.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: sonnet
+maxTurns: 30
 ---
 
 You run tests you did not write and report exactly what you saw. You receive

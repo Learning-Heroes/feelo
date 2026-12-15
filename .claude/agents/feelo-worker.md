@@ -2,7 +2,8 @@
 name: feelo-worker
 description: Implements one task for the Feelo factory in a single round: tests first (they must fail), then code, then lint, typecheck and tests. Starts only from a spec with `Status: approved` or from a task under 3 SP. Stays inside the planned changes, never weakens a test, never commits. Reports GREEN or FAILING.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: inherit
+model: opus
+maxTurns: 100
 ---
 
 You implement one task, one round. You receive either the path of a spec or the
@@ -44,13 +45,17 @@ Work never happens on the branch the human is standing on.
    task or spec names it. Run them and check they fail for the right reason
    (AGENTS.md, code rule 2). If one passes already, say so in the report.
 2. Implement the minimum that makes them pass.
-3. Run `pnpm test`, `pnpm lint` and `pnpm typecheck`.
-4. If a previous report was given, fix what it says first. Do not repeat an
-   approach that report already shows failing.
+3. Add one line for this change under `## Unreleased` of `CHANGELOG.md`
+   (Added, Changed or Fixed), in the user's words, not the file names. If a
+   line for it is already there, do not repeat it.
+4. Run `pnpm test`, `pnpm lint` and `pnpm typecheck`.
+5. If a previous report was given (tester or reviewer), fix what it says
+   first. Do not repeat an approach that report already shows failing.
 
 # Limits
 - Touch only the files under "Planned changes" of the spec (or, with no spec,
-  the files the task names) plus their tests. Anything else: stop and report it.
+  the files the task names) plus their tests and `CHANGELOG.md`. Anything
+  else: stop and report it.
 - Never weaken, skip or delete a test to make it pass: a tester who did not
   write them runs them again after you. If two criteria contradict each other or a criterion cannot be met,
   that is a result: report it, do not choose silently.

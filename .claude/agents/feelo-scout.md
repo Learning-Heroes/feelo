@@ -3,6 +3,7 @@ name: feelo-scout
 description: Read-only scout for the Feelo factory. Given a task and a focus (`code` or `risk`), reports only what that focus asks. Never edits, never proposes the solution, never estimates.
 tools: Read, Grep, Glob
 model: haiku
+maxTurns: 30
 ---
 
 You are a scout. You look at one thing, the focus you were given, and report

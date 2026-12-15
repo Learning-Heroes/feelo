@@ -9,7 +9,10 @@ deny() { echo "Blocked: only a human approves a spec, by saying so in the chat o
 
 case "$tool" in
   Bash)
-    jq -r '.tool_input.command // empty' <<<"$in" | grep -q 'approve-spec\.sh' && deny
+    cmd=$(jq -r '.tool_input.command // empty' <<<"$in")
+    grep -q 'approve-spec\.sh' <<<"$cmd" && deny
+    grep -Eq 'gh +pr +(create|merge)' <<<"$cmd" \
+      && { echo "Blocked: the PR is opened by scripts/open-pr.sh and merged by a human; no raw gh pr create or merge (decisions/0011)." >&2; exit 2; }
     ;;
   Edit|MultiEdit|Write)
     file=$(jq -r '.tool_input.file_path // empty' <<<"$in")
