@@ -1,0 +1,94 @@
+import { act, render, renderHook, screen, within } from '@testing-library/react-native'
+import { StyleSheet } from 'react-native'
+import * as Reanimated from 'react-native-reanimated'
+
+import { SUGGEST_STEPS } from '@/features/suggest/SuggestScreen'
+import { SuggestStage } from '@/features/suggest/SuggestStage'
+import { useSuggestFlow } from '@/features/suggest/useSuggestFlow'
+import { motion } from '@/theme/tokens'
+
+// Texts table of the task, copied literally. The result screen (4) has no subtitle.
+const TEXTS = [
+  { label: 'Paso 1 · Tu momento', title: '¿Cómo estás ahora mismo?', subtitle: 'Arrastra la burbuja hasta donde sientas que estás.' },
+  { label: 'Paso 2 · Tu plan', title: '¿Qué buscas para este rato?', subtitle: 'Elige qué quieres que el contenido haga por ti.' },
+  { label: 'Paso 3 · Formato', title: '¿Peli o serie?', subtitle: 'Toca la que te pida el cuerpo hoy.' },
+  { label: 'Paso 4 · Tu tiempo', title: '¿De cuánto tiempo dispones?', subtitle: 'Desliza para ajustar tu rato disponible.' },
+  { label: 'Listo en 4 toques', title: 'Tu match', subtitle: undefined },
+]
+
+const STEPS = [0, 1, 2, 3, 4] as const
+
+/** The flow reached through useSuggestFlow's actions, advanced to the given step. */
+async function flowAt(step: (typeof STEPS)[number]) {
+  const { result } = await renderHook(() => useSuggestFlow())
+  const actions = [
+    () => result.current.confirmMood({ v: 0.4, a: -0.2 }),
+    () => result.current.chooseIntent('repair'),
+    () => result.current.chooseFormat('series'),
+    () => result.current.confirmTime(90),
+  ]
+  for (const action of actions.slice(0, step)) {
+    await act(async () => action())
+  }
+  expect(result.current.state.step).toBe(step)
+  return result
+}
+
+const stepScreen = (n: number) => screen.getByTestId(`suggest-step-${n}`)
+const styleOf = (n: number) => StyleSheet.flatten(stepScreen(n).props.style)
+
+describe('SuggestStage', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it('cada_paso_muestra_sus_textos', async () => {
+    for (const n of STEPS) {
+      const flow = await flowAt(n)
+      const { unmount } = await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
+
+      const active = within(stepScreen(n))
+      expect(stepScreen(n).props.pointerEvents).not.toBe('none')
+      expect(styleOf(n).opacity).toBe(1)
+      expect(active.getByText(TEXTS[n]!.label)).toBeOnTheScreen()
+      expect(active.getByText(TEXTS[n]!.title)).toBeOnTheScreen()
+      const subtitle = TEXTS[n]!.subtitle
+      if (subtitle === undefined) {
+        expect(active.queryByTestId('suggest-step-subtitle')).toBeNull()
+      } else {
+        expect(active.getByTestId('suggest-step-subtitle')).toHaveTextContent(subtitle)
+      }
+
+      await unmount()
+    }
+  })
+
+  it('solo_la_activa_recibe_toques', async () => {
+    const flow = await flowAt(2)
+
+    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
+
+    expect(stepScreen(2).props.pointerEvents).not.toBe('none')
+    for (const n of [0, 1, 3, 4]) {
+      expect(stepScreen(n).props.pointerEvents).toBe('none')
+    }
+  })
+
+  it('reduce_motion_usa_fundido', async () => {
+    jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true)
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const flow = await flowAt(0)
+    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
+    withTiming.mockClear()
+
+    await act(async () => flow.current.confirmMood({ v: 0.4, a: -0.2 }))
+    await screen.rerender(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
+
+    for (const n of STEPS) {
+      expect(styleOf(n).transform).toBeUndefined()
+      expect(styleOf(n).opacity).toBe(n === 1 ? 1 : 0)
+    }
+    expect(withTiming).toHaveBeenCalled()
+    for (const [, config] of withTiming.mock.calls) {
+      expect(config).toMatchObject({ duration: motion.duration.reduceMotionFade })
+    }
+  })
+})

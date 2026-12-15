@@ -2,6 +2,9 @@ import { readSourceFiles } from '@/testing/readSourceFiles'
 
 // Criterion 17: the tab bar, glass surface and tab routes read every colour, radius and
 // duration from src/theme/ (SVG path data excepted) and never reach the network.
+// Suggest flow (criterion 14): the same holds for src/features/suggest/ and PrimaryButton.
+const SUGGEST_DIR = 'src/features/suggest/'
+
 const SCANNED = [
   'src/components/GlassTabBar.tsx',
   'src/components/GlassSurface.tsx',
@@ -10,7 +13,15 @@ const SCANNED = [
   'src/components/DiscoverIcon.tsx',
   'src/components/SuggestIcon.tsx',
   'src/components/ProfileIcon.tsx',
+  'src/components/PrimaryButton.tsx',
+  `${SUGGEST_DIR}SuggestScreen.tsx`,
+  `${SUGGEST_DIR}SuggestHeader.tsx`,
+  `${SUGGEST_DIR}SuggestStage.tsx`,
+  `${SUGGEST_DIR}SuggestStepScreen.tsx`,
+  `${SUGGEST_DIR}useSuggestFlow.ts`,
 ]
+
+const isTest = (path: string) => /\.test\.tsx?$/.test(path)
 
 const LITERALS: [string, RegExp][] = [
   ['hex colour', /#[0-9a-fA-F]{3,8}\b/],
@@ -18,11 +29,19 @@ const LITERALS: [string, RegExp][] = [
   ['radius', /[rR]adius\s*:\s*-?\d/],
   ['duration', /duration\s*:\s*\d/],
   ['delay', /delay\s*:\s*\d/],
+  [
+    'size',
+    // A style key (not a property access such as `tap.scale : 1`) set to a non-zero number.
+    /(?<![.\w])(width|height|minWidth|minHeight|maxWidth|maxHeight|fontSize|lineHeight|letterSpacing|gap|padding\w*|margin\w*|top|bottom|left|right|offset[XY]|translate[XY]|scale)\s*:\s*-?(?!0(?![.\d]))\d/,
+  ],
 ]
 
 function scannedFiles() {
-  return readSourceFiles('src/components', 'app/(app)/(tabs)').filter(
-    (file) => SCANNED.includes(file.path) || file.path.startsWith('app/(app)/(tabs)/'),
+  return readSourceFiles('src/components', 'app/(app)/(tabs)', SUGGEST_DIR).filter(
+    (file) =>
+      SCANNED.includes(file.path) ||
+      file.path.startsWith('app/(app)/(tabs)/') ||
+      (file.path.startsWith(SUGGEST_DIR) && !isTest(file.path)),
   )
 }
 

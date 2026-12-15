@@ -19,12 +19,21 @@ export const colors = {
   lavanda: '#B9AFFF',
   // 1 px inner top highlight on glass surfaces.
   highlight: 'rgba(255,255,255,.22)',
+  // Deep end of the vivid CTA gradient lavanda → violetaDeep (Brand book §4.1, prototype --vdeep).
+  violetaDeep: '#6C5CE0',
+  white: '#FFFFFF',
+  // Suggest flow progress dot, off state.
+  dotOff: 'rgba(255,255,255,.2)',
+  // Primary button (Brand book §10): drop shadow and 1 px inner top highlight.
+  buttonShadow: 'rgba(139,124,246,.35)',
+  buttonHighlight: 'rgba(255,255,255,.5)',
 } as const
 
 export const radius = {
   sm: 8,
   card: 26,
   pill: 99,
+  dot: 3,
 } as const
 
 export const spacing = {
@@ -46,6 +55,11 @@ export const typography = {
   body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
   label: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16 },
   tabLabel: { fontFamily: fonts.semibold, fontSize: 10.5 },
+  // Suggest flow step texts: tracking -2 % and line heights 1.15 / 1.4 in px.
+  stepTag: { fontFamily: fonts.semibold, fontSize: 12 },
+  stepTitle: { fontFamily: fonts.extrabold, fontSize: 23, letterSpacing: -0.46, lineHeight: 26.45 },
+  stepSubtitle: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19.6 },
+  button: { fontFamily: fonts.extrabold, fontSize: 16 },
 } as const
 
 export const layout = {
@@ -55,11 +69,23 @@ export const layout = {
   clipAspectRatio: 16 / 9,
   // Minimum touch target (a11y).
   touchTarget: 44,
+  // Suggest flow progress dots: off size, on width and gap.
+  dot: 6,
+  dotActiveWidth: 18,
+  dotGap: 6,
+  // Bottom margins of the step label, title and subtitle.
+  stepTagGap: 6,
+  stepTitleGap: 4,
+  stepSubtitleGap: 14,
+  buttonPadding: 15,
+  buttonShadow: { offsetY: 10, blur: 26 },
 } as const
 
 // Brand book §9: cubic-bezier control points of motion.spring, and durations in ms.
 export const motion = {
   spring: [0.3, 1.25, 0.4, 1],
+  // cubic-bezier(.25,.8,.25,1): opacity of the Suggest step screens.
+  ease: [0.25, 0.8, 0.25, 1],
   duration: {
     press: 300,
     indicatorTap: 450,
@@ -67,7 +93,14 @@ export const motion = {
     itemColor: 300,
     itemIcon: 350,
     reduceMotionFade: 200,
+    stepOpacity: 450,
+    stepTransform: 500,
+    dots: 450,
   },
+  // Inactive Suggest step screens: lateral offset and scale.
+  step: { offset: 50, scale: 0.97 },
+  // Press feedback of the primary button.
+  tap: { scale: 0.96, duration: 250 },
 } as const
 
 // Glass surface variants: tint for the blur fallback, solid for Reduce Transparency.
