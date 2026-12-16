@@ -5,7 +5,8 @@ import { AccessibilityInfo, Platform, View, type ViewProps } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
 export interface GlassSurfaceProps extends ViewProps {
-  variant: 'bar'
+  /** bar: tab bar · panel: mood grid · pill: mood state pill. */
+  variant: 'bar' | 'panel' | 'pill'
 }
 
 // The only place that touches glass or blur libraries: native Liquid Glass on iOS 26+,
@@ -18,7 +19,7 @@ export function GlassSurface({ variant, style, children, ...rest }: GlassSurface
   if (reduceTransparency) {
     return (
       <View style={[styles.base, styles.border(surface.border), { backgroundColor: surface.solid }, style]} {...rest}>
-        <View style={styles.highlight} pointerEvents="none" />
+        <View style={styles.highlight(surface.highlight)} pointerEvents="none" />
         {children}
       </View>
     )
@@ -40,7 +41,7 @@ export function GlassSurface({ variant, style, children, ...rest }: GlassSurface
       {...rest}
     >
       <View testID="glass-tint" style={[StyleSheet.absoluteFill, { backgroundColor: surface.tint }]} pointerEvents="none" />
-      <View style={styles.highlight} pointerEvents="none" />
+      <View style={styles.highlight(surface.highlight)} pointerEvents="none" />
       {children}
     </BlurView>
   )
@@ -74,12 +75,12 @@ function useReduceTransparency() {
 const styles = StyleSheet.create((theme) => ({
   base: { overflow: 'hidden' },
   border: (color: string) => ({ borderWidth: theme.glass.borderWidth, borderColor: color }),
-  highlight: {
+  highlight: (color: string) => ({
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     height: theme.glass.borderWidth,
-    backgroundColor: theme.colors.highlight,
-  },
+    backgroundColor: color,
+  }),
 }))

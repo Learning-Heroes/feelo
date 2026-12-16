@@ -1,5 +1,6 @@
 import { act, render, renderHook, screen, within } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import * as Reanimated from 'react-native-reanimated'
 
 import { SUGGEST_STEPS } from '@/features/suggest/SuggestScreen'
@@ -43,7 +44,7 @@ describe('SuggestStage', () => {
   it('cada_paso_muestra_sus_textos', async () => {
     for (const n of STEPS) {
       const flow = await flowAt(n)
-      const { unmount } = await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
+      const { unmount } = await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: GestureHandlerRootView })
 
       const active = within(stepScreen(n))
       expect(stepScreen(n).props.pointerEvents).not.toBe('none')
@@ -64,7 +65,7 @@ describe('SuggestStage', () => {
   it('solo_la_activa_recibe_toques', async () => {
     const flow = await flowAt(2)
 
-    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
+    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: GestureHandlerRootView })
 
     expect(stepScreen(2).props.pointerEvents).not.toBe('none')
     for (const n of [0, 1, 3, 4]) {
@@ -74,10 +75,19 @@ describe('SuggestStage', () => {
 
   it('reduce_motion_usa_fundido', async () => {
     jest.spyOn(Reanimated, 'useReducedMotion').mockReturnValue(true)
-    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    // D8: only the step-screen transition animations are asserted. Each call records whether it
+    // came from SuggestStepScreen; other components' own animations (PrimaryButton's tap) are
+    // left out.
+    const fromStepScreen: boolean[] = []
+    const originalWithTiming = Reanimated.withTiming
+    const withTiming = jest.spyOn(Reanimated, 'withTiming').mockImplementation((...args) => {
+      fromStepScreen.push(new Error().stack?.includes('SuggestStepScreen.tsx') ?? false)
+      return originalWithTiming(...args)
+    })
     const flow = await flowAt(0)
-    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
+    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: GestureHandlerRootView })
     withTiming.mockClear()
+    fromStepScreen.length = 0
 
     await act(async () => flow.current.confirmMood({ v: 0.4, a: -0.2 }))
     await screen.rerender(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />)
@@ -86,8 +96,9 @@ describe('SuggestStage', () => {
       expect(styleOf(n).transform).toBeUndefined()
       expect(styleOf(n).opacity).toBe(n === 1 ? 1 : 0)
     }
-    expect(withTiming).toHaveBeenCalled()
-    for (const [, config] of withTiming.mock.calls) {
+    const stepTransitionCalls = withTiming.mock.calls.filter((_call, i) => fromStepScreen[i])
+    expect(stepTransitionCalls.length).toBeGreaterThan(0)
+    for (const [, config] of stepTransitionCalls) {
       expect(config).toMatchObject({ duration: motion.duration.reduceMotionFade })
     }
   })
