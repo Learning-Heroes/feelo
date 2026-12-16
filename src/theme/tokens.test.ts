@@ -1,5 +1,12 @@
 import { colors, glass, layout, motion, radius, tabBar, typography } from '@/theme/tokens'
 
+describe('motion tokens', () => {
+  it('motion_morph_es_continuo_sin_duracion', () => {
+    // Brand book §9 (D1): "continuo, ligado al gesto", no duration.
+    expect(motion.morph).toEqual({ mode: 'continuous', drivenBy: 'gesture' })
+  })
+})
+
 describe('tab bar tokens', () => {
   it('tokens_de_tab_bar_coinciden_con_mvp', () => {
     // Bar
@@ -93,5 +100,53 @@ describe('suggest flow tokens', () => {
     expect(colors.buttonShadow).toBe('rgba(139,124,246,.35)')
     expect(colors.buttonHighlight).toBe('rgba(255,255,255,.5)')
     expect(motion.tap).toEqual({ scale: 0.96, duration: 250 })
+  })
+})
+
+describe('mood grid tokens', () => {
+  it('tokens_de_mood_grid_coinciden_con_mvp', () => {
+    // Position → values
+    expect(layout.moodGrid.pad).toBe(44)
+
+    // Quadrant lines: 1 px, rgba(255,255,255,.08), 8 %–92 % of the side, opacity .5
+    expect(layout.moodGrid.line).toEqual({ width: 1, inset: '8%', opacity: 0.5 })
+    expect(colors.moodGridLine).toBe('rgba(255,255,255,.08)')
+
+    // Axes: Sora 600 11.5 px, texto 3, 12 from the edge
+    expect(typography.moodAxis).toEqual({ fontFamily: 'Sora_600SemiBold', fontSize: 11.5 })
+    expect(colors.texto3).toBe('rgba(242,241,247,.34)')
+    expect(layout.moodGrid.axisOffset).toBe(12)
+
+    // Bubble: 76 × 76, shadow 0 10 24 rgba(0,0,0,.45), glow 22 at 55 %
+    expect(layout.moodGrid.bubble).toBe(76)
+    expect(layout.moodGrid.bubbleShadow).toEqual({ offsetY: 10, blur: 24 })
+    expect(colors.moodBubbleShadow).toBe('rgba(0,0,0,.45)')
+    expect(layout.moodGrid.bubbleGlow).toEqual({ blur: 22, alpha: 0.55 })
+
+    // Pill: 34 from the bottom, Sora 800 17 px, tracking -1 %, padding 12 × 22, radius 99
+    expect(layout.moodGrid.pillOffset).toBe(34)
+    expect(typography.moodPill).toEqual({ fontFamily: 'Sora_800ExtraBold', fontSize: 17, letterSpacing: -0.17 })
+    expect(layout.moodGrid.pillPadding).toEqual({ vertical: 12, horizontal: 22 })
+    expect(radius.pill).toBe(99)
+    expect(glass.pill.tint).toBe('rgba(10,10,16,.6)')
+    expect(colors.moodPillBorder).toBe('rgba(139,124,246,.4)')
+    expect(layout.moodGrid.pillGlowBlur).toBe(26)
+    expect(colors.moodPillGlow).toBe('rgba(139,124,246,.22)')
+    expect(colors.moodPillHighlight).toBe('rgba(255,255,255,.2)')
+
+    // Bump: scale 1.1 for 260 ms
+    expect(motion.bump).toEqual({ scale: 1.1, duration: 260 })
+
+    // Button: 12 above it
+    expect(layout.moodGrid.buttonGap).toBe(12)
+
+    // Accessible zone centres
+    expect(layout.moodGrid.zoneCentre).toBe(0.66)
+
+    // Face: Noche features, sphere border
+    expect(colors.noche).toBe('#0A0A10')
+    expect(colors.moodFaceBorder).toBe('rgba(255,255,255,.4)')
+    expect(layout.moodFace.viewBox).toBe(40)
+    expect(layout.moodFace.sphereRadius).toBe(18)
   })
 })

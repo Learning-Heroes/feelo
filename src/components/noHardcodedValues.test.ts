@@ -3,6 +3,7 @@ import { readSourceFiles } from '@/testing/readSourceFiles'
 // Criterion 17: the tab bar, glass surface and tab routes read every colour, radius and
 // duration from src/theme/ (SVG path data excepted) and never reach the network.
 // Suggest flow (criterion 14): the same holds for src/features/suggest/ and PrimaryButton.
+// Mood grid (criterion 14): MoodGrid is covered by SUGGEST_DIR; MoodFace is listed here.
 const SUGGEST_DIR = 'src/features/suggest/'
 
 const SCANNED = [
@@ -14,6 +15,7 @@ const SCANNED = [
   'src/components/SuggestIcon.tsx',
   'src/components/ProfileIcon.tsx',
   'src/components/PrimaryButton.tsx',
+  'src/components/MoodFace.tsx',
   `${SUGGEST_DIR}SuggestScreen.tsx`,
   `${SUGGEST_DIR}SuggestHeader.tsx`,
   `${SUGGEST_DIR}SuggestStage.tsx`,
