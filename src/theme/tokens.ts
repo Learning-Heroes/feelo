@@ -27,6 +27,15 @@ export const colors = {
   // Primary button (Brand book §10): drop shadow and 1 px inner top highlight.
   buttonShadow: 'rgba(139,124,246,.35)',
   buttonHighlight: 'rgba(255,255,255,.5)',
+  // Suggest mood grid (task "Valores visuales"): quadrant lines and bubble drop shadow.
+  moodGridLine: 'rgba(255,255,255,.08)',
+  moodBubbleShadow: 'rgba(0,0,0,.45)',
+  // Mood pill: border, outer glow and 1 px inner top highlight.
+  moodPillBorder: 'rgba(139,124,246,.4)',
+  moodPillGlow: 'rgba(139,124,246,.22)',
+  moodPillHighlight: 'rgba(255,255,255,.2)',
+  // MoodFace sphere border (task "Color y cara").
+  moodFaceBorder: 'rgba(255,255,255,.4)',
 } as const
 
 export const radius = {
@@ -60,6 +69,9 @@ export const typography = {
   stepTitle: { fontFamily: fonts.extrabold, fontSize: 23, letterSpacing: -0.46, lineHeight: 26.45 },
   stepSubtitle: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19.6 },
   button: { fontFamily: fonts.extrabold, fontSize: 16 },
+  // Mood grid axes (Sora 600 11.5 px) and state pill (Sora 800 17 px, tracking -1 %).
+  moodAxis: { fontFamily: fonts.semibold, fontSize: 11.5 },
+  moodPill: { fontFamily: fonts.extrabold, fontSize: 17, letterSpacing: -0.17 },
 } as const
 
 export const layout = {
@@ -79,6 +91,45 @@ export const layout = {
   stepSubtitleGap: 14,
   buttonPadding: 15,
   buttonShadow: { offsetY: 10, blur: 26 },
+  // Suggest step 1 mood grid (task "Posición → valores" and "Valores visuales").
+  moodGrid: {
+    // Useful inner margin on the 4 sides: the bubble never leaves that rectangle.
+    pad: 44,
+    bubble: 76,
+    axisOffset: 12,
+    // Vertical axes: left reads bottom to top (rotated 180° from the right one).
+    axisRotation: { left: '-90deg', right: '90deg' },
+    pillOffset: 34,
+    pillPadding: { vertical: 12, horizontal: 22 },
+    pillGlowBlur: 26,
+    buttonGap: 12,
+    line: { width: 1, inset: '8%', opacity: 0.5 },
+    bubbleShadow: { offsetY: 10, blur: 24 },
+    bubbleGlow: { blur: 22, alpha: 0.55 },
+    // Centres of the 9 accessible zones: v and a in {-0.66, 0, 0.66}.
+    zoneCentre: 0.66,
+  },
+  // MoodFace geometry in its 40 × 40 viewBox (task "Color y cara", the prototype's faceSVG).
+  moodFace: {
+    viewBox: 40,
+    sphereRadius: 18,
+    gradient: {
+      cx: '35%',
+      cy: '30%',
+      // Stops: white at .95 → colour → colour at .8.
+      offsets: [0, 0.3, 1],
+      highlightOpacity: 0.95,
+      edgeOpacity: 0.8,
+    },
+    // Mouth: M left (y − end·v) Q centre (y + control·v) right (y − end·v).
+    mouth: { left: 14, centre: 20, right: 26, y: 26, endFactor: 2.8, controlFactor: 7, stroke: 2.4 },
+    // Eyes: x left/right, y = y + droop·max(0, −a), r = radius + grow·max(0, a).
+    eye: { left: 14, right: 26, y: 16, droop: 2, radius: 1.6, grow: 1.6 },
+    brows: ['M10.5 12l6 2', 'M29.5 12l-6 2'],
+    browStroke: 2.2,
+    closedEyes: ['M11 16q3 2 6 0', 'M23 16q3 2 6 0'],
+    closedEyeStroke: 2.4,
+  },
 } as const
 
 // Brand book §9: cubic-bezier control points of motion.spring, and durations in ms.
@@ -101,6 +152,11 @@ export const motion = {
   step: { offset: 50, scale: 0.97 },
   // Press feedback of the primary button.
   tap: { scale: 0.96, duration: 250 },
+  // Mood pill bump when its word changes: scale with motion.spring for 260 ms, then back to 1.
+  bump: { scale: 1.1, duration: 260 },
+  // Brand book §9: "continuo, ligado al gesto". No duration: the face and colour are a pure
+  // function of the bubble position and follow the finger with no tween.
+  morph: { mode: 'continuous', drivenBy: 'gesture' },
 } as const
 
 // Glass surface variants: tint for the blur fallback, solid for Reduce Transparency.
@@ -112,6 +168,24 @@ export const glass = {
     solid: colors.noche,
     // Approximates CSS blur(28px); tune on device.
     blurIntensity: 60,
+    highlight: colors.highlight,
+  },
+  // Mood grid panel: the Niebla surface of the Brand book.
+  panel: {
+    tint: colors.surface,
+    border: colors.surfaceBorder,
+    solid: colors.noche,
+    blurIntensity: 60,
+    highlight: colors.highlight,
+  },
+  // Mood state pill (task "Píldora de estado").
+  pill: {
+    tint: colors.scrim,
+    border: colors.moodPillBorder,
+    solid: colors.noche,
+    // Approximates CSS blur(14px), half of the bar's; tune on device.
+    blurIntensity: 30,
+    highlight: colors.moodPillHighlight,
   },
 } as const
 
