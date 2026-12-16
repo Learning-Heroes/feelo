@@ -5,7 +5,7 @@ export interface ScreenTitleProps {
   title: string
 }
 
-// Placeholder screen: Noche background and only its title, in the Brand book Title role.
+// Placeholder screen: only its title, in the Brand book Title role, over the ambient light.
 export function ScreenTitle({ title }: ScreenTitleProps) {
   return (
     <View style={styles.screen}>
@@ -23,7 +23,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'center',
     paddingTop: rt.insets.top,
     paddingHorizontal: theme.spacing.lg,
-    backgroundColor: theme.colors.noche,
+    backgroundColor: theme.colors.transparent,
   },
   title: {
     ...theme.typography.title,

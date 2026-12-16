@@ -1,0 +1,33 @@
+# CodeRabbit: third reading of every PR, after the factory's tester and reviewer (decisions/0011).
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    base_branches: ["main", "staging"]
+  path_filters:
+    - "!api/**"
+    - "!postman/**"
+    - "!src/lib/database.types.ts"
+    - "!pnpm-lock.yaml"
+    - "!graphify-out/**"
+  path_instructions:
+    - path: "app/**"
+      instructions: "Screens stay thin: logic goes in hooks or src/features. No any, no ts-ignore, no console.log."
+    - path: "src/**"
+      instructions: "A feature never imports another feature. User-visible text is not hardcoded in components. Colors and spacing come from src/theme, not literals."
+    - path: "supabase/migrations/**"
+      instructions: "Every table has RLS and one policy per verb. security definer functions set search_path = ''. Never a policy opened so that something works."
+    - path: "supabase/functions/**"
+      instructions: "Hono + Zod at the input edge. Sensitive rules live here, not in the app. No secrets in the code."
+    - path: "specs/**"
+      instructions: "A spec needs In and Out scope and numbered acceptance criteria. Flag a missing Out."
+    - path: "**/*.test.*"
+      instructions: "Flag a test that was weakened, skipped or deleted, and any new eslint-disable or ts-ignore."
+  tools:
+    gitleaks:
+      enabled: true
+chat:
+  auto_reply: true

@@ -25,13 +25,34 @@ export const colors = {
   euforia: '#FFAF5F',
   violetaDim: 'rgba(139,124,246,.16)',
   violetaBorder: 'rgba(139,124,246,.3)',
+  // Deep end of the vivid CTA gradient lavanda → violetaDeep (Brand book §4.1, prototype --vdeep).
   violetaDeep: '#6C5CE0',
+  white: '#FFFFFF',
+  // Suggest flow progress dot, off state.
+  dotOff: 'rgba(255,255,255,.2)',
+  // Primary button (Brand book §10): drop shadow and 1 px inner top highlight.
+  buttonShadow: 'rgba(139,124,246,.35)',
+  buttonHighlight: 'rgba(255,255,255,.5)',
+  // Suggest mood grid (task "Valores visuales"): quadrant lines and bubble drop shadow.
+  moodGridLine: 'rgba(255,255,255,.08)',
+  moodBubbleShadow: 'rgba(0,0,0,.45)',
+  // Mood pill: border, outer glow and 1 px inner top highlight.
+  moodPillBorder: 'rgba(139,124,246,.4)',
+  moodPillGlow: 'rgba(139,124,246,.22)',
+  moodPillHighlight: 'rgba(255,255,255,.2)',
+  // MoodFace sphere border (task "Color y cara").
+  moodFaceBorder: 'rgba(255,255,255,.4)',
+  // Ambient light (task "Values (MVP)"): vignette edge colour, and the screen backgrounds that let
+  // the light show through.
+  vignette: 'rgba(5,5,10,.7)',
+  transparent: 'transparent',
 } as const
 
 export const radius = {
   sm: 8,
   card: 26,
   pill: 99,
+  dot: 3,
 } as const
 
 export const spacing = {
@@ -57,6 +78,14 @@ export const typography = {
   toast: { fontFamily: fonts.semibold, fontSize: 13.5 },
   counter: { fontFamily: fonts.semibold, fontSize: 12 },
   legend: { fontFamily: fonts.semibold, fontSize: 10.5 },
+  // Suggest flow step texts: tracking -2 % and line heights 1.15 / 1.4 in px.
+  stepTag: { fontFamily: fonts.semibold, fontSize: 12 },
+  stepTitle: { fontFamily: fonts.extrabold, fontSize: 23, letterSpacing: -0.46, lineHeight: 26.45 },
+  stepSubtitle: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 19.6 },
+  button: { fontFamily: fonts.extrabold, fontSize: 16 },
+  // Mood grid axes (Sora 600 11.5 px) and state pill (Sora 800 17 px, tracking -1 %).
+  moodAxis: { fontFamily: fonts.semibold, fontSize: 11.5 },
+  moodPill: { fontFamily: fonts.extrabold, fontSize: 17, letterSpacing: -0.17 },
 } as const
 
 export const layout = {
@@ -66,12 +95,84 @@ export const layout = {
   clipAspectRatio: 16 / 9,
   // Minimum touch target (a11y).
   touchTarget: 44,
+  // Suggest flow progress dots: off size, on width and gap.
+  dot: 6,
+  dotActiveWidth: 18,
+  dotGap: 6,
+  // Bottom margins of the step label, title and subtitle.
+  stepTagGap: 6,
+  stepTitleGap: 4,
+  stepSubtitleGap: 14,
+  buttonPadding: 15,
+  buttonShadow: { offsetY: 10, blur: 26 },
+  // Suggest step 1 mood grid (task "Posición → valores" and "Valores visuales").
+  moodGrid: {
+    // Useful inner margin on the 4 sides: the bubble never leaves that rectangle.
+    pad: 44,
+    bubble: 76,
+    axisOffset: 12,
+    // Vertical axes: left reads bottom to top (rotated 180° from the right one).
+    axisRotation: { left: '-90deg', right: '90deg' },
+    pillOffset: 34,
+    pillPadding: { vertical: 12, horizontal: 22 },
+    pillGlowBlur: 26,
+    buttonGap: 12,
+    line: { width: 1, inset: '8%', opacity: 0.5 },
+    bubbleShadow: { offsetY: 10, blur: 24 },
+    bubbleGlow: { blur: 22, alpha: 0.55 },
+    // Centres of the 9 accessible zones: v and a in {-0.66, 0, 0.66}.
+    zoneCentre: 0.66,
+  },
+  // MoodFace geometry in its 40 × 40 viewBox (task "Color y cara", the prototype's faceSVG).
+  moodFace: {
+    viewBox: 40,
+    sphereRadius: 18,
+    gradient: {
+      cx: '35%',
+      cy: '30%',
+      // Stops: white at .95 → colour → colour at .8.
+      offsets: [0, 0.3, 1],
+      highlightOpacity: 0.95,
+      edgeOpacity: 0.8,
+    },
+    // Mouth: M left (y − end·v) Q centre (y + control·v) right (y − end·v).
+    mouth: { left: 14, centre: 20, right: 26, y: 26, endFactor: 2.8, controlFactor: 7, stroke: 2.4 },
+    // Eyes: x left/right, y = y + droop·max(0, −a), r = radius + grow·max(0, a).
+    eye: { left: 14, right: 26, y: 16, droop: 2, radius: 1.6, grow: 1.6 },
+    brows: ['M10.5 12l6 2', 'M29.5 12l-6 2'],
+    browStroke: 2.2,
+    closedEyes: ['M11 16q3 2 6 0', 'M23 16q3 2 6 0'],
+    closedEyeStroke: 2.4,
+  },
+  // Ambient light behind the tabs (task "Values (MVP)"). Sizes and offsets in vmax.
+  ambient: {
+    // vmax = max(screen width, screen height) / 100.
+    vmax: 100,
+    blob1: { size: 70, left: -25, top: -30, opacity: 0.28 },
+    blob2: { size: 55, right: -20, bottom: -18, opacity: 0.26 },
+    // Very soft edges (equiv. blur 80) as a radial gradient: blob opacity from centre to edge.
+    fade: [
+      { offset: 0, opacity: 1 },
+      { offset: 1, opacity: 0 },
+    ],
+    // Elliptical radial gradient centred (50%, 130%) of the screen: transparent to 35% → colors.vignette.
+    vignette: {
+      cx: 0.5,
+      cy: 1.3,
+      stops: [
+        { offset: 0.35, opacity: 0 },
+        { offset: 1, opacity: 1 },
+      ],
+    },
+  },
 } as const
 
 // Brand book §9: cubic-bezier control points of motion.spring, and durations in ms.
 export const motion = {
   spring: [0.3, 1.25, 0.4, 1],
   exit: [0.25, 0.8, 0.25, 1],
+  // cubic-bezier(.25,.8,.25,1): opacity of the Suggest step screens.
+  ease: [0.25, 0.8, 0.25, 1],
   duration: {
     press: 300,
     indicatorTap: 450,
@@ -84,7 +185,39 @@ export const motion = {
     deckShift: 400,
     toastIn: 500,
     toastVisible: 1400,
+    stepOpacity: 450,
+    stepTransform: 500,
+    dots: 450,
+    // motion.ambient ("nunca más rápido") and motion.journey.
+    ambient: 1200,
+    journey: 2500,
   },
+  // CSS `ease` (motion.ambient) and `ease-in-out` (motion.journey and the ambient drift).
+  ambientEase: [0.25, 0.1, 0.25, 1],
+  easeInOut: [0.42, 0, 0.58, 1],
+  // Ambient blobs drift back and forth to translate(x vmax, y vmax) scale(scale), duration in ms.
+  drift: {
+    blob1: { x: 7, y: 6, scale: 1.12, duration: 20000 },
+    blob2: { x: -6, y: -7, scale: 1.08, duration: 24000 },
+  },
+  // Inactive Suggest step screens: lateral offset and scale.
+  step: { offset: 50, scale: 0.97 },
+  // Press feedback of the primary button.
+  tap: { scale: 0.96, duration: 250 },
+  // Mood pill bump when its word changes: scale with motion.spring for 260 ms, then back to 1.
+  bump: { scale: 1.1, duration: 260 },
+  // Brand book §9: "continuo, ligado al gesto". No duration: the face and colour are a pure
+  // function of the bubble position and follow the finger with no tween.
+  morph: { mode: 'continuous', drivenBy: 'gesture' },
+} as const
+
+// Ambient light colour (task "Values (MVP)"), HSL. amb1 = hsl(h, s, l);
+// amb2 = hsl((h + hueShift) mod hueTurn, s × saturation, l × lightness).
+export const ambient = {
+  // Neutro violeta.
+  initial: [250, 85, 73],
+  amb2: { hueShift: 30, saturation: 0.8, lightness: 0.6 },
+  hueTurn: 360,
 } as const
 
 // Glass surface variants: tint for the blur fallback, solid for Reduce Transparency.
@@ -96,36 +229,59 @@ export const glass = {
     solid: colors.noche,
     // Approximates CSS blur(28px); tune on device.
     blurIntensity: 60,
+    highlight: colors.highlight,
+  },
+  // Mood grid panel: the Niebla surface of the Brand book.
+  panel: {
+    tint: colors.surface,
+    border: colors.surfaceBorder,
+    solid: colors.noche,
+    blurIntensity: 60,
+    highlight: colors.highlight,
+  },
+  // Mood state pill (task "Píldora de estado").
+  pill: {
+    tint: colors.scrim,
+    border: colors.moodPillBorder,
+    solid: colors.noche,
+    // Approximates CSS blur(14px), half of the bar's; tune on device.
+    blurIntensity: 30,
+    highlight: colors.moodPillHighlight,
   },
   toast: {
     tint: 'rgba(10,10,16,.75)',
     border: colors.surfaceBorder,
     solid: colors.noche,
     blurIntensity: 40,
+    highlight: colors.highlight,
   },
   overlayRight: {
     tint: 'rgba(20,70,60,.5)',
     border: colors.paz,
     solid: '#14463C',
     blurIntensity: 25,
+    highlight: colors.highlight,
   },
   overlayLeft: {
     tint: 'rgba(90,20,35,.5)',
     border: colors.tension,
     solid: '#5A1423',
     blurIntensity: 25,
+    highlight: colors.highlight,
   },
   overlayUp: {
     tint: 'rgba(90,60,20,.5)',
     border: colors.euforia,
     solid: '#5A3C14',
     blurIntensity: 25,
+    highlight: colors.highlight,
   },
   overlayDown: {
     tint: 'rgba(50,40,100,.5)',
     border: colors.lavanda,
     solid: '#322864',
     blurIntensity: 25,
+    highlight: colors.highlight,
   },
 } as const
 

@@ -1,8 +1,5 @@
-import { ScreenTitle } from '@/components/ScreenTitle'
-
-// No i18n yet (Decision 001).
-const TITLE = 'Sugerir'
+import { SuggestScreen } from '@/features/suggest/SuggestScreen'
 
 export default function SugerirRoute() {
-  return <ScreenTitle title={TITLE} />
+  return <SuggestScreen />
 }

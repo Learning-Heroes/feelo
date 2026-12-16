@@ -28,6 +28,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
     paddingTop: rt.insets.top,
     paddingHorizontal: theme.spacing.lg,
-    backgroundColor: theme.colors.noche,
+    backgroundColor: theme.colors.transparent,
   },
 }))
