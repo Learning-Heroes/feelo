@@ -1,4 +1,4 @@
-import { colors, glass, layout, motion, radius, tabBar, typography } from '@/theme/tokens'
+import { ambient, colors, glass, layout, motion, radius, tabBar, typography } from '@/theme/tokens'
 
 describe('motion tokens', () => {
   it('motion_morph_es_continuo_sin_duracion', () => {
@@ -58,6 +58,8 @@ describe('tab bar tokens', () => {
       stepOpacity: 450,
       stepTransform: 500,
       dots: 450,
+      ambient: 1200,
+      journey: 2500,
     })
   })
 })
@@ -148,5 +150,34 @@ describe('mood grid tokens', () => {
     expect(colors.moodFaceBorder).toBe('rgba(255,255,255,.4)')
     expect(layout.moodFace.viewBox).toBe(40)
     expect(layout.moodFace.sphereRadius).toBe(18)
+  })
+})
+
+describe('ambient light tokens', () => {
+  it('tokens_de_luz_ambiental_coinciden_con_mvp', () => {
+    // Blobs, in vmax (task "Values (MVP)")
+    expect(layout.ambient.blob1).toEqual({ size: 70, left: -25, top: -30, opacity: 0.28 })
+    expect(layout.ambient.blob2).toEqual({ size: 55, right: -20, bottom: -18, opacity: 0.26 })
+    expect(layout.ambient.vmax).toBe(100)
+
+    // Drift: back-and-forth loops, ease-in-out
+    expect(motion.drift.blob1).toEqual({ x: 7, y: 6, scale: 1.12, duration: 20000 })
+    expect(motion.drift.blob2).toEqual({ x: -6, y: -7, scale: 1.08, duration: 24000 })
+    expect(motion.easeInOut).toEqual([0.42, 0, 0.58, 1])
+
+    // Vignette: centred (50%, 130%), transparent to 35% → rgba(5,5,10,.7)
+    expect(layout.ambient.vignette).toMatchObject({ cx: 0.5, cy: 1.3 })
+    expect(layout.ambient.vignette.stops[0]).toEqual({ offset: 0.35, opacity: 0 })
+    expect(colors.vignette).toBe('rgba(5,5,10,.7)')
+
+    // Colour: initial Neutro violeta and the amb2 factors
+    expect(ambient.initial).toEqual([250, 85, 73])
+    expect(ambient.amb2).toEqual({ hueShift: 30, saturation: 0.8, lightness: 0.6 })
+
+    // Transitions: motion.ambient 1.2 s ease, motion.journey 2.5 s ease-in-out, Reduce Motion 200 ms
+    expect(motion.ambientEase).toEqual([0.25, 0.1, 0.25, 1])
+    expect(motion.duration.ambient).toBe(1200)
+    expect(motion.duration.journey).toBe(2500)
+    expect(motion.duration.reduceMotionFade).toBe(200)
   })
 })
