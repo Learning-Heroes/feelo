@@ -15,6 +15,7 @@ import { GlassSurface } from '@/components/GlassSurface'
 import { MoodFace } from '@/components/MoodFace'
 import { PrimaryButton } from '@/components/PrimaryButton'
 import type { Mood } from '@/features/suggest/useSuggestFlow'
+import { useAmbient } from '@/hooks/useAmbient'
 import { hslString, moodColor, moodWord } from '@/lib/mood'
 
 // No i18n yet (Decision 001 = decisions/0002): fixed UI text lives here as constants.
@@ -64,6 +65,7 @@ function pointOf({ v, a }: Mood, { width, height }: Size, pad: number): Point {
 export function MoodGrid({ mood, onConfirm }: MoodGridProps) {
   const { theme } = useUnistyles()
   const reduceMotion = useReducedMotion()
+  const { setAmbient } = useAmbient()
   const grid = theme.layout.moodGrid
   const { pad } = grid
 
@@ -76,10 +78,12 @@ export function MoodGrid({ mood, onConfirm }: MoodGridProps) {
   const y = useSharedValue(0)
   const pillScale = useSharedValue(1)
 
+  /** Stores the new mood; true when it changed. */
   const commit = useCallback((next: Mood) => {
-    if (next.v === live.current.mood.v && next.a === live.current.mood.a) return
+    if (next.v === live.current.mood.v && next.a === live.current.mood.a) return false
     live.current.mood = next
     setCurrent(next)
+    return true
   }, [])
 
   const placeAt = useCallback(
@@ -90,10 +94,16 @@ export function MoodGrid({ mood, onConfirm }: MoodGridProps) {
         x.set(point.x)
         y.set(point.y)
       }
-      commit(next)
+      return commit(next)
     },
     [commit, pad, x, y],
   )
+
+  // The user moved the bubble to a new colour: the ambient light follows it. A flow reset
+  // (restart) brings the light back itself, through resetAmbient.
+  function lightUp(next: Mood) {
+    setAmbient(moodColor(next.v, next.a).hsl)
+  }
 
   function moveTo(touch: Point) {
     const { size: known } = live.current
@@ -101,7 +111,8 @@ export function MoodGrid({ mood, onConfirm }: MoodGridProps) {
     const point = clampPoint(touch, known, pad)
     x.set(point.x)
     y.set(point.y)
-    commit(moodAt(point, known, pad))
+    const next = moodAt(point, known, pad)
+    if (commit(next)) lightUp(next)
   }
 
   // The flow changed the saved mood (restart centres it; redoMood keeps it): follow it.
@@ -157,7 +168,7 @@ export function MoodGrid({ mood, onConfirm }: MoodGridProps) {
 
   function onZoneAction(zone: Mood) {
     return (event: AccessibilityActionEvent) => {
-      if (event.nativeEvent.actionName === 'activate') placeAt(zone)
+      if (event.nativeEvent.actionName === 'activate' && placeAt(zone)) lightUp(zone)
     }
   }
 

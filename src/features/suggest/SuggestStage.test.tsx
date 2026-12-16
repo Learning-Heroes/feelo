@@ -1,5 +1,6 @@
 import { act, render, renderHook, screen, within } from '@testing-library/react-native'
 import { StyleSheet } from 'react-native'
+import type { ReactNode } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import * as Reanimated from 'react-native-reanimated'
 
@@ -7,6 +8,7 @@ import { SUGGEST_STEPS } from '@/features/suggest/SuggestScreen'
 import { SuggestStage } from '@/features/suggest/SuggestStage'
 import { useSuggestFlow } from '@/features/suggest/useSuggestFlow'
 import { motion } from '@/theme/tokens'
+import { AmbientProvider } from '@/hooks/useAmbient'
 
 // Texts table of the task, copied literally. The result screen (4) has no subtitle.
 const TEXTS = [
@@ -38,13 +40,22 @@ async function flowAt(step: (typeof STEPS)[number]) {
 const stepScreen = (n: number) => screen.getByTestId(`suggest-step-${n}`)
 const styleOf = (n: number) => StyleSheet.flatten(stepScreen(n).props.style)
 
+/** Gesture root and the ambient provider MoodGrid reads. */
+function Root({ children }: { children: ReactNode }) {
+  return (
+    <GestureHandlerRootView>
+      <AmbientProvider>{children}</AmbientProvider>
+    </GestureHandlerRootView>
+  )
+}
+
 describe('SuggestStage', () => {
   afterEach(() => jest.restoreAllMocks())
 
   it('cada_paso_muestra_sus_textos', async () => {
     for (const n of STEPS) {
       const flow = await flowAt(n)
-      const { unmount } = await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: GestureHandlerRootView })
+      const { unmount } = await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: Root })
 
       const active = within(stepScreen(n))
       expect(stepScreen(n).props.pointerEvents).not.toBe('none')
@@ -65,7 +76,7 @@ describe('SuggestStage', () => {
   it('solo_la_activa_recibe_toques', async () => {
     const flow = await flowAt(2)
 
-    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: GestureHandlerRootView })
+    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: Root })
 
     expect(stepScreen(2).props.pointerEvents).not.toBe('none')
     for (const n of [0, 1, 3, 4]) {
@@ -85,7 +96,7 @@ describe('SuggestStage', () => {
       return originalWithTiming(...args)
     })
     const flow = await flowAt(0)
-    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: GestureHandlerRootView })
+    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: Root })
     withTiming.mockClear()
     fromStepScreen.length = 0
 
