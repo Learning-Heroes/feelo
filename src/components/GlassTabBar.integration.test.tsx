@@ -1,5 +1,5 @@
 import { Slot } from 'expo-router'
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library'
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { createGestureController } from 'react-native-gesture-handler/jest-utils'
 
@@ -8,6 +8,7 @@ import TabsLayout from '../../app/(app)/(tabs)/_layout'
 import DiscoverRoute from '../../app/(app)/(tabs)/index'
 import PerfilRoute from '../../app/(app)/(tabs)/perfil'
 import SugerirRoute from '../../app/(app)/(tabs)/sugerir'
+import { layout } from '@/theme/tokens'
 
 jest.mock('@/lib/supabase', () => ({
   supabase: { auth: { onAuthStateChange: jest.fn(), signOut: jest.fn() } },
@@ -71,6 +72,18 @@ async function tapTab(index: number) {
 
 const tab = (name: string) => screen.getByRole('tab', { name })
 
+/** Sugerir shows the step 0 texts and only the first progress dot on. */
+function expectSuggestAtStep0() {
+  const first = screen.getByTestId('suggest-step-0')
+  expect(first.props.pointerEvents).not.toBe('none')
+  expect(within(first).getByText('Paso 1 · Tu momento')).toBeOnTheScreen()
+  expect(within(first).getByText('¿Cómo estás ahora mismo?')).toBeOnTheScreen()
+  expect(screen.getByTestId('suggest-dot-0')).toHaveStyle({ width: layout.dotActiveWidth })
+  for (const k of [1, 2, 3]) {
+    expect(screen.getByTestId(`suggest-dot-${k}`)).toHaveStyle({ width: layout.dot })
+  }
+}
+
 let fetchSpy: jest.SpyInstance
 
 beforeEach(() => {
@@ -127,6 +140,20 @@ describe('main tab navigation', () => {
 
     expect(router.getPathname()).toBe('/')
     expect(discoverMounts).toBe(1)
+  })
+
+  // Reviewer decision 1: checked at step 0 only (no UI control advances the flow yet).
+  it('estado_se_conserva_al_cambiar_de_pestana', async () => {
+    await openApp()
+    await tapTab(1)
+    expectSuggestAtStep0()
+
+    await tapTab(2)
+    expect(tab('Perfil')).toBeSelected()
+    await tapTab(1)
+
+    expect(tab('Sugerir')).toBeSelected()
+    expectSuggestAtStep0()
   })
 
   it('no_hay_peticiones_de_red', async () => {
