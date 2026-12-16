@@ -8,6 +8,7 @@ import * as MoodFaceModule from '@/components/MoodFace'
 import { MoodGrid } from '@/features/suggest/MoodGrid'
 import { SuggestScreen } from '@/features/suggest/SuggestScreen'
 import type { Mood } from '@/features/suggest/useSuggestFlow'
+import { AmbientProvider } from '@/hooks/useAmbient'
 import { hexToHsl, hslString, moodColor } from '@/lib/mood'
 import { colors, layout, motion } from '@/theme/tokens'
 
@@ -41,7 +42,9 @@ async function renderGrid(mood: Mood = { v: 0, a: 0 }) {
   const onConfirm = jest.fn()
   await render(
     <GestureHandlerRootView>
-      <MoodGrid mood={mood} onConfirm={onConfirm} />
+      <AmbientProvider>
+        <MoodGrid mood={mood} onConfirm={onConfirm} />
+      </AmbientProvider>
     </GestureHandlerRootView>,
   )
   await layoutGrid()
@@ -237,7 +240,9 @@ describe('MoodGrid', () => {
     // Same through the whole screen: moving the bubble alone leaves the flow on step 1.
     await render(
       <GestureHandlerRootView>
-        <SuggestScreen />
+        <AmbientProvider>
+          <SuggestScreen />
+        </AmbientProvider>
       </GestureHandlerRootView>,
     )
     await layoutGrid()

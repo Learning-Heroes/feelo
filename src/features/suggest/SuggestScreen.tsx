@@ -5,6 +5,7 @@ import { SuggestHeader } from '@/features/suggest/SuggestHeader'
 import { SuggestStage } from '@/features/suggest/SuggestStage'
 import type { SuggestStepTexts } from '@/features/suggest/SuggestStepScreen'
 import { useSuggestFlow } from '@/features/suggest/useSuggestFlow'
+import { useAmbient } from '@/hooks/useAmbient'
 
 // No i18n yet (Decision 001 = decisions/0002): fixed UI text lives here as constants.
 const TITLE = 'Sugerir'
@@ -22,11 +23,18 @@ export const SUGGEST_STEPS: readonly SuggestStepTexts[] = [
 // height (app/(app)/(tabs)/_layout.tsx), so no bottom offset here.
 export function SuggestScreen() {
   const flow = useSuggestFlow()
+  const { resetAmbient } = useAmbient()
+
+  // Starting over also brings the ambient light back to its initial colour.
+  function restart() {
+    flow.restart()
+    resetAmbient()
+  }
 
   return (
     <View style={styles.screen}>
       <SuggestHeader title={TITLE} step={flow.state.step} />
-      <SuggestStage flow={flow} steps={SUGGEST_STEPS} />
+      <SuggestStage flow={{ ...flow, restart }} steps={SUGGEST_STEPS} />
     </View>
   )
 }
@@ -35,6 +43,6 @@ const styles = StyleSheet.create((theme) => ({
   screen: {
     flex: 1,
     gap: theme.spacing.lg,
-    backgroundColor: theme.colors.noche,
+    backgroundColor: theme.colors.transparent,
   },
 }))

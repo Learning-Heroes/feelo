@@ -4,7 +4,10 @@ import { readSourceFiles } from '@/testing/readSourceFiles'
 // duration from src/theme/ (SVG path data excepted) and never reach the network.
 // Suggest flow (criterion 14): the same holds for src/features/suggest/ and PrimaryButton.
 // Mood grid (criterion 14): MoodGrid is covered by SUGGEST_DIR; MoodFace is listed here.
+// Ambient light (criterion 11): AmbientLight, useAmbient and the screens it made transparent.
 const SUGGEST_DIR = 'src/features/suggest/'
+const HOOKS_DIR = 'src/hooks'
+const DISCOVER_DIR = 'src/features/discover'
 
 const SCANNED = [
   'src/components/GlassTabBar.tsx',
@@ -16,6 +19,9 @@ const SCANNED = [
   'src/components/ProfileIcon.tsx',
   'src/components/PrimaryButton.tsx',
   'src/components/MoodFace.tsx',
+  'src/components/AmbientLight.tsx',
+  `${HOOKS_DIR}/useAmbient.tsx`,
+  `${DISCOVER_DIR}/DiscoverScreen.tsx`,
   `${SUGGEST_DIR}SuggestScreen.tsx`,
   `${SUGGEST_DIR}SuggestHeader.tsx`,
   `${SUGGEST_DIR}SuggestStage.tsx`,
@@ -39,7 +45,7 @@ const LITERALS: [string, RegExp][] = [
 ]
 
 function scannedFiles() {
-  return readSourceFiles('src/components', 'app/(app)/(tabs)', SUGGEST_DIR).filter(
+  return readSourceFiles('src/components', 'app/(app)/(tabs)', SUGGEST_DIR, HOOKS_DIR, DISCOVER_DIR).filter(
     (file) =>
       SCANNED.includes(file.path) ||
       file.path.startsWith('app/(app)/(tabs)/') ||
