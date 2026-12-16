@@ -9,9 +9,9 @@ import { AmbientLight } from '@/components/AmbientLight'
 import { SuggestScreen } from '@/features/suggest/SuggestScreen'
 import * as StageModule from '@/features/suggest/SuggestStage'
 import * as FlowModule from '@/features/suggest/useSuggestFlow'
-import type { Mood, SuggestFlow } from '@/features/suggest/useSuggestFlow'
+import type { Format, Intent, Mood, SuggestFlow } from '@/features/suggest/useSuggestFlow'
 import * as AmbientModule from '@/hooks/useAmbient'
-import { hslString, moodColor } from '@/lib/mood'
+import { hslString, moodColor, moodHSL } from '@/lib/mood'
 import { collectHostNodes } from '@/testing/collectHostNodes'
 import { colors, layout } from '@/theme/tokens'
 
@@ -211,5 +211,119 @@ describe('SuggestScreen (mood grid + ambient light)', () => {
     for (const [, config] of colourTransitions) {
       expect(config).toMatchObject({ duration: 1200 })
     }
+  })
+})
+
+// Steps 2 (intent) and 3 (format) wired to the real flow.
+describe('SuggestScreen (intent and format steps)', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  /** SuggestScreen with its real flow, spies on chooseIntent and chooseFormat, standing on step 2. */
+  async function renderAtIntentStep(mood: Mood) {
+    const useSuggestFlow = FlowModule.useSuggestFlow
+    const flow: { current: SuggestFlow | null } = { current: null }
+    const chooseIntent = jest.fn<void, [Intent]>()
+    const chooseFormat = jest.fn<void, [Format]>()
+    jest.spyOn(FlowModule, 'useSuggestFlow').mockImplementation(() => {
+      const real = useSuggestFlow()
+      chooseIntent.mockImplementation(real.chooseIntent)
+      chooseFormat.mockImplementation(real.chooseFormat)
+      flow.current = { ...real, chooseIntent, chooseFormat }
+      return flow.current
+    })
+    await render(
+      <App>
+        <SuggestScreen />
+      </App>,
+    )
+    await act(async () => {
+      fireEvent(screen.getByTestId('mood-grid'), 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: GRID, height: GRID } },
+      })
+    })
+    await touch(pointOf(mood.v, mood.a))
+    await confirmMoodOnScreen()
+    expect(flow.current?.state.step).toBe(1)
+    return { flow, chooseIntent, chooseFormat }
+  }
+
+  const card = (name: string) => screen.getByRole('button', { name })
+  const ACOMPANAME = 'Acompáñame. Algo que encaje con cómo estoy'
+  const SORPRENDEME = 'Sorpréndeme. Me dejo llevar'
+  const SUBEME = 'Súbeme el ánimo. Quiero salir de este mood'
+  const PELICULA = 'Película. Una historia, un rato, cerrada hoy'
+  const SERIE = 'Serie. Algo a lo que engancharte'
+
+  it('elegir_intencion_avanza', async () => {
+    const { flow, chooseIntent } = await renderAtIntentStep({ v: 0.4, a: -0.2 })
+
+    await fireEvent.press(card(ACOMPANAME))
+
+    expect(chooseIntent).toHaveBeenCalledTimes(1)
+    expect(chooseIntent).toHaveBeenCalledWith('congruent')
+    expect(flow.current?.state.step).toBe(2)
+    expect(isActive(2)).toBe(true)
+    expect(isActive(1)).toBe(false)
+  })
+
+  it('elegir_intencion_lanza_journey', async () => {
+    const useAmbient = AmbientModule.useAmbient
+    const setAmbient = jest.fn<void, Parameters<AmbientModule.Ambient['setAmbient']>>()
+    jest.spyOn(AmbientModule, 'useAmbient').mockImplementation(() => {
+      const real = useAmbient()
+      setAmbient.mockImplementation(real.setAmbient)
+      return { ...real, setAmbient }
+    })
+    await renderAtIntentStep({ v: -0.6, a: -0.6 })
+    setAmbient.mockClear()
+
+    await fireEvent.press(card(SUBEME))
+
+    expect(setAmbient).toHaveBeenCalledTimes(1)
+    const [hsl, options] = setAmbient.mock.calls[0]!
+    const expected = moodHSL(0.2, 0.1)
+    expected.forEach((channel, i) => expect(hsl[i]).toBeCloseTo(channel, 6))
+    expect(options).toEqual({ journey: true })
+  })
+
+  it('elegir_serie_avanza', async () => {
+    const { flow, chooseFormat } = await renderAtIntentStep({ v: 0.4, a: -0.2 })
+    await fireEvent.press(card(ACOMPANAME))
+
+    await fireEvent.press(card(SERIE))
+
+    expect(chooseFormat).toHaveBeenCalledTimes(1)
+    expect(chooseFormat).toHaveBeenCalledWith('series')
+    expect(flow.current?.state.step).toBe(3)
+    expect(isActive(3)).toBe(true)
+    expect(isActive(2)).toBe(false)
+  })
+
+  it('doble_toque_en_intenciones', async () => {
+    const { flow, chooseIntent } = await renderAtIntentStep({ v: 0.4, a: -0.2 })
+
+    // Both taps land before the screen changes step.
+    await act(async () => {
+      void fireEvent.press(card(ACOMPANAME))
+      void fireEvent.press(card(SORPRENDEME))
+    })
+
+    expect(chooseIntent).toHaveBeenCalledTimes(1)
+    expect(chooseIntent).toHaveBeenCalledWith('congruent')
+    expect(flow.current?.state.intent).toBe('congruent')
+  })
+
+  it('doble_toque_en_formato', async () => {
+    const { flow, chooseFormat } = await renderAtIntentStep({ v: 0.4, a: -0.2 })
+    await fireEvent.press(card(ACOMPANAME))
+
+    await act(async () => {
+      void fireEvent.press(card(PELICULA))
+      void fireEvent.press(card(SERIE))
+    })
+
+    expect(chooseFormat).toHaveBeenCalledTimes(1)
+    expect(chooseFormat).toHaveBeenCalledWith('movie')
+    expect(flow.current?.state.format).toBe('movie')
   })
 })

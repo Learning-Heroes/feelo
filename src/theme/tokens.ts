@@ -46,6 +46,17 @@ export const colors = {
   // the light show through.
   vignette: 'rgba(5,5,10,.7)',
   transparent: 'transparent',
+  // Suggest step 2 (task "Paso 2 · Intención"): icon box fill.
+  intentIconBox: 'rgba(255,255,255,.08)',
+  // Suggest step 3 (task "Paso 3 · Formato"): 150° card gradients, the shine laid over them
+  // (to transparent at duelShineLocations[1]), card shadow and subtitle, and the "O" pill.
+  duelMovie: ['#8B7CF6', '#2a2150'],
+  duelSeries: ['#5b7ce0', '#1a2250'],
+  duelShine: ['rgba(255,255,255,.12)', 'transparent', 'rgba(0,0,0,.4)'],
+  duelShadow: 'rgba(0,0,0,.4)',
+  duelSubtitle: 'rgba(255,255,255,.75)',
+  duelOr: 'rgba(255,255,255,.06)',
+  duelOrBorder: 'rgba(255,255,255,.1)',
 } as const
 
 export const radius = {
@@ -86,6 +97,15 @@ export const typography = {
   // Mood grid axes (Sora 600 11.5 px) and state pill (Sora 800 17 px, tracking -1 %).
   moodAxis: { fontFamily: fonts.semibold, fontSize: 11.5 },
   moodPill: { fontFamily: fonts.extrabold, fontSize: 17, letterSpacing: -0.17 },
+  // Suggest step 2 cards: title Sora 800 16 px, subtitle 12.5 px.
+  intentTitle: { fontFamily: fonts.extrabold, fontSize: 16 },
+  intentSubtitle: { fontFamily: fonts.regular, fontSize: 12.5 },
+  // Suggest step 3 cards (emoji 38 px, title Sora 800 20 px, subtitle 12.5 px) and the "O" pill
+  // (Sora 800 12 px, tracking 10 %).
+  duelEmoji: { fontSize: 38 },
+  duelTitle: { fontFamily: fonts.extrabold, fontSize: 20 },
+  duelSubtitle: { fontFamily: fonts.regular, fontSize: 12.5 },
+  duelOr: { fontFamily: fonts.extrabold, fontSize: 12, letterSpacing: 1.2 },
 } as const
 
 export const layout = {
@@ -165,6 +185,39 @@ export const layout = {
       ],
     },
   },
+  // Suggest step 2 (task "Paso 2 · Intención"): list gap, card row gap and padding, icon box and
+  // icon. Icons are drawn in a viewBox × viewBox box.
+  intent: {
+    listGap: 12,
+    cardGap: 14,
+    cardPadding: { vertical: 17, horizontal: 18 },
+    iconBox: 50,
+    iconBoxRadius: 16,
+    icon: 26,
+    viewBox: 24,
+    // Dice: rounded square and 3 dots on the diagonal, in viewBox units.
+    dice: {
+      rect: { x: 3, y: 3, size: 18, radius: 5 },
+      dotRadius: 1.6,
+      dots: [
+        { x: 8.5, y: 8.5 },
+        { x: 12, y: 12 },
+        { x: 15.5, y: 15.5 },
+      ],
+    },
+  },
+  // Suggest step 3 (task "Paso 3 · Formato"): duel gap, cards (max height, padding, shadow) and
+  // the "O" pill padding. The 150° CSS gradient as expo-linear-gradient start/end points.
+  duel: {
+    gap: 12,
+    cardMaxHeight: 190,
+    cardPadding: 18,
+    shadow: { offsetY: 16, blur: 36 },
+    gradientStart: { x: 0.25, y: 0.067 },
+    gradientEnd: { x: 0.75, y: 0.933 },
+    shineLocations: [0, 0.3, 1],
+    orPadding: { vertical: 5, horizontal: 13 },
+  },
 } as const
 
 // Brand book §9: cubic-bezier control points of motion.spring, and durations in ms.
@@ -209,6 +262,11 @@ export const motion = {
   // Brand book §9: "continuo, ligado al gesto". No duration: the face and colour are a pure
   // function of the bubble position and follow the finger with no tween.
   morph: { mode: 'continuous', drivenBy: 'gesture' },
+  // Suggest step 2 cards: enter (opacity 0 → 1, translateY → 0) with motion.spring, one delay per
+  // card, and scale down on press. Not motion.step (other meaning) nor motion.tap (.96).
+  intent: { entry: { duration: 500, translateY: 20, delays: [50, 130, 210] }, pressScale: 0.97 },
+  // Suggest step 3 cards: enter (opacity 0 → 1, scale → 1), one delay per card, press scale.
+  duel: { entry: { duration: 500, scale: 0.94, delays: [50, 160] }, pressScale: 0.965 },
 } as const
 
 // Ambient light colour (task "Values (MVP)"), HSL. amb1 = hsl(h, s, l);
