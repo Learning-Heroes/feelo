@@ -145,6 +145,22 @@ describe('main tab navigation', () => {
     expect(discoverMounts).toBe(1)
   })
 
+  it('la_ruta_descubre_solo_renderiza_discover', async () => {
+    await openApp()
+
+    expect(screen.getByTestId('discover-header')).toBeOnTheScreen()
+    expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull()
+  })
+
+  it('perfil_tiene_el_titulo_y_el_boton_de_cerrar_sesion', async () => {
+    await openApp()
+
+    await tapTab(2)
+
+    expect(screen.getByRole('header', { name: 'Perfil' })).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toBeOnTheScreen()
+  })
+
   // Reviewer decision 1: checked at step 0 only (no UI control advances the flow yet).
   it('estado_se_conserva_al_cambiar_de_pestana', async () => {
     await openApp()

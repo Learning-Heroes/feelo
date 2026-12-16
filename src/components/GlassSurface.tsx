@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Platform, View, type ViewProps } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
+import type { glass } from '@/theme/tokens'
+
+type GlassVariant = Exclude<keyof typeof glass, 'borderWidth'>
+
 export interface GlassSurfaceProps extends ViewProps {
-  /** bar: tab bar · panel: mood grid · pill: mood state pill. */
-  variant: 'bar' | 'panel' | 'pill'
+  variant: GlassVariant
 }
 
 // The only place that touches glass or blur libraries: native Liquid Glass on iOS 26+,

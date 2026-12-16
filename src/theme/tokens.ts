@@ -19,6 +19,12 @@ export const colors = {
   lavanda: '#B9AFFF',
   // 1 px inner top highlight on glass surfaces.
   highlight: 'rgba(255,255,255,.22)',
+  // Swiper reaction colours (prototype feelo-app.html).
+  paz: '#7DDCC8',
+  tension: '#E8506E',
+  euforia: '#FFAF5F',
+  violetaDim: 'rgba(139,124,246,.16)',
+  violetaBorder: 'rgba(139,124,246,.3)',
   // Deep end of the vivid CTA gradient lavanda → violetaDeep (Brand book §4.1, prototype --vdeep).
   violetaDeep: '#6C5CE0',
   white: '#FFFFFF',
@@ -68,6 +74,10 @@ export const typography = {
   body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 21 },
   label: { fontFamily: fonts.semibold, fontSize: 12, lineHeight: 16 },
   tabLabel: { fontFamily: fonts.semibold, fontSize: 10.5 },
+  overlay: { fontFamily: fonts.extrabold, fontSize: 16 },
+  toast: { fontFamily: fonts.semibold, fontSize: 13.5 },
+  counter: { fontFamily: fonts.semibold, fontSize: 12 },
+  legend: { fontFamily: fonts.semibold, fontSize: 10.5 },
   // Suggest flow step texts: tracking -2 % and line heights 1.15 / 1.4 in px.
   stepTag: { fontFamily: fonts.semibold, fontSize: 12 },
   stepTitle: { fontFamily: fonts.extrabold, fontSize: 23, letterSpacing: -0.46, lineHeight: 26.45 },
@@ -160,6 +170,7 @@ export const layout = {
 // Brand book §9: cubic-bezier control points of motion.spring, and durations in ms.
 export const motion = {
   spring: [0.3, 1.25, 0.4, 1],
+  exit: [0.25, 0.8, 0.25, 1],
   // cubic-bezier(.25,.8,.25,1): opacity of the Suggest step screens.
   ease: [0.25, 0.8, 0.25, 1],
   duration: {
@@ -169,6 +180,11 @@ export const motion = {
     itemColor: 300,
     itemIcon: 350,
     reduceMotionFade: 200,
+    swipeExit: 500,
+    swipeReturn: 450,
+    deckShift: 400,
+    toastIn: 500,
+    toastVisible: 1400,
     stepOpacity: 450,
     stepTransform: 500,
     dots: 450,
@@ -232,6 +248,41 @@ export const glass = {
     blurIntensity: 30,
     highlight: colors.moodPillHighlight,
   },
+  toast: {
+    tint: 'rgba(10,10,16,.75)',
+    border: colors.surfaceBorder,
+    solid: colors.noche,
+    blurIntensity: 40,
+    highlight: colors.highlight,
+  },
+  overlayRight: {
+    tint: 'rgba(20,70,60,.5)',
+    border: colors.paz,
+    solid: '#14463C',
+    blurIntensity: 25,
+    highlight: colors.highlight,
+  },
+  overlayLeft: {
+    tint: 'rgba(90,20,35,.5)',
+    border: colors.tension,
+    solid: '#5A1423',
+    blurIntensity: 25,
+    highlight: colors.highlight,
+  },
+  overlayUp: {
+    tint: 'rgba(90,60,20,.5)',
+    border: colors.euforia,
+    solid: '#5A3C14',
+    blurIntensity: 25,
+    highlight: colors.highlight,
+  },
+  overlayDown: {
+    tint: 'rgba(50,40,100,.5)',
+    border: colors.lavanda,
+    solid: '#322864',
+    blurIntensity: 25,
+    highlight: colors.highlight,
+  },
 } as const
 
 // Floating tab bar (prototype feelo-app.html, "tab bar" block).
@@ -261,4 +312,73 @@ export const tabBar = {
     iconActiveLift: -1,
     cutoutOpacity: 0.55,
   },
+} as const
+
+// Discover swiper: thresholds in px, factors unitless, rotation in degrees.
+export const swipe = {
+  threshold: 90,
+  overlayMin: 20,
+  dragRotate: 0.05,
+  exitRotate: 0.06,
+  exitX: 600,
+  exitY: 800,
+  exitOtherAxisFactor: 2,
+  // Ms between a registered swipe and the deck advancing.
+  advanceDelay: 280,
+} as const
+
+// Stacked deck: slot 0 is the top card.
+export const deck = {
+  slots: [
+    { scale: 1, y: 0, opacity: 1 },
+    { scale: 0.96, y: 13, opacity: 0.8 },
+    { scale: 0.92, y: 26, opacity: 0.55 },
+  ],
+} as const
+
+// Swipe overlays: `anchor` is the wrapper edge the pill is offset from.
+export const overlay = {
+  borderWidth: 1.5,
+  paddingX: 18,
+  paddingY: 10,
+  right: { color: colors.paz, background: 'rgba(20,70,60,.5)', anchor: 'left', offset: 18, rotate: -8 },
+  left: { color: colors.tension, background: 'rgba(90,20,35,.5)', anchor: 'right', offset: 18, rotate: 8 },
+  up: { color: colors.euforia, background: 'rgba(90,60,20,.5)', anchor: 'bottom', offset: 110, rotate: -4 },
+  down: { color: colors.lavanda, background: 'rgba(50,40,100,.5)', anchor: 'top', offset: 70, rotate: 3 },
+} as const
+
+export const toast = {
+  top: 14,
+  offscreen: 70,
+  paddingX: 18,
+  paddingY: 10,
+} as const
+
+export const counter = {
+  paddingX: 12,
+  paddingY: 6,
+} as const
+
+export const legend = {
+  emojiSize: 14,
+} as const
+
+export const discoverHeader = {
+  padding: { top: 4, x: 2, bottom: 12 },
+} as const
+
+// Wordmark proportions are in em units of `fontSize`, as in the prototype.
+export const wordmark = {
+  fontSize: 24,
+  letterSpacing: -1.2,
+  orbSize: 0.62,
+  orbGap: 0.06,
+  orbDrop: 0.02,
+  orbCenter: [0.35, 0.3],
+  orbStops: [
+    [0, '#FFFFFF'],
+    [0.35, colors.lavanda],
+    [0.8, colors.violetaDeep],
+  ],
+  glow: { color: 'rgba(139,124,246,.55)', radius: 0.4 },
 } as const

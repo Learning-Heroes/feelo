@@ -6,7 +6,7 @@
 // so a looping animation can be checked by advancing time and re-rendering.
 // useAnimatedProps re-renders when a shared value it read is set, as the real mapper re-runs on
 // the UI thread; useAnimatedStyle keeps resolving only on render.
-import { type ComponentType, createElement, forwardRef, useEffect, useReducer, useRef } from 'react'
+import { type ComponentType, createElement, forwardRef, useEffect, useReducer, useState } from 'react'
 import { Text, View } from 'react-native'
 
 const identity = <T,>(value: T) => value
@@ -25,7 +25,8 @@ function createAnimatedComponent<P extends object>(Component: ComponentType<P>) 
 const Animated = { View, Text, createAnimatedComponent, call: () => {} }
 
 export default Animated
-export const Easing = { bezier: () => identity, linear: identity }
+// Like the real one, bezier() returns a new function per call (it can't be a stable dependency).
+export const Easing = { bezier: () => (t: number) => t, linear: identity }
 // Gesture Handler probes these when Reanimated is installed.
 export const isSharedValue = () => false
 export const setGestureState = () => {}
@@ -117,19 +118,27 @@ export function useAnimatedProps<T>(updater: () => T): T {
 }
 
 // The stored value persists across renders like the real hook, so writes from handlers survive
-// a re-render. The wrapper is still a new object per render, as this mock always returned:
-// existing tests rely on effects that list a shared value re-running. get/set are the
-// React Compiler-safe accessors of Reanimated 4.
+// a re-render, and the wrapper is the same object every render (effects that list a shared
+// value run once, as in the real library). get/set are the React Compiler-safe accessors of
+// Reanimated 4. Writing a new value re-renders the owner so useAnimatedStyle re-reads it, but
+// writing the same value does not: an effect that does that on every render must not loop.
 export function useSharedValue<T>(initial: T) {
-  const cellRef = useRef<Cell>({ value: initial, listeners: new Set() })
-  const cell = cellRef.current
+  const [, tick] = useReducer((count: number) => count + 1, 0)
+  const [shared] = useState(() => create(initial, tick))
+  return shared
+}
+
+function create<T>(initial: T, rerender: () => void) {
+  const cell: Cell = { value: initial, listeners: new Set() }
   const read = () => {
     readers[readers.length - 1]?.add(cell)
     return resolve(cell.value) as T
   }
   const write = (next: T) => {
+    const before = cell.value
     cell.value = start(next, resolve(cell.value))
     cell.listeners.forEach((listener) => listener())
+    if (!Object.is(before, cell.value)) rerender()
   }
   return {
     get value() {
