@@ -1,6 +1,6 @@
 # Estimation rubric
 
-How the orchestrator turns the scouts' reports into story points. Visible on
+How the coordinator turns the scouts' reports into story points. Visible on
 purpose: when an estimate looks wrong, fix the rubric, not the answer.
 The threshold (3 SP) is decided in `decisions/0008-*`.
 

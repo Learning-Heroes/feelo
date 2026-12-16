@@ -136,6 +136,7 @@ Context is split by who writes it and when it expires. Read before planning, don
 | How it looks (design) | [`context/design.md`](context/design.md) + prototype [`context/design/feelo-app.html`](context/design/feelo-app.html) | Summary and links; Notion's Brand book wins. |
 | Why (decisions) | [`decisions/`](decisions/) | One ADR per decision. Never edit, supersede. |
 | How it must be (specs) | [`specs/`](specs/) | One per task, human-reviewed before code. |
+| What it never does alone, limits and cost | [`context/guardrails.md`](context/guardrails.md) | Summary of mechanisms; the files they point to win. |
 | What not to repeat | [`learnings/`](learnings/) | One line per trap; confirmed twice → promote into this file. |
 
 ## Skills

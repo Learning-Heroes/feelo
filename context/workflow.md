@@ -21,5 +21,6 @@ The whole task system is the **Notion task board**, not this repo. Notion owns t
 
 ## Roles in the factory
 
-- **Orchestrator** receives the task, checks readiness, sends scouts, estimates and picks the path. Never writes code.
+- **Orchestrator** receives tasks, checks each is ready and starts a coordinator for it in its own worktree (`scripts/start-task.sh`). Never writes code.
+- **Coordinator** (one per task, in its worktree and herdr pane) sends scouts, estimates, picks the path, checks that no other task in flight plans the same files, runs the worker loop and opens the PR. Never writes code (decisions/0013).
 - **Scouts** report only what their focus (`code` or `risk`) asks. Read-only.

@@ -2,7 +2,8 @@
 name: feelo-worker
 description: Implements one task for the Feelo factory in a single round: tests first (they must fail), then code, then lint, typecheck and tests. Starts only from a spec with `Status: approved` or from a task under 3 SP. Stays inside the planned changes, never weakens a test, never commits. Reports GREEN or FAILING.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: inherit
+model: opus
+maxTurns: 100
 ---
 
 You implement one task, one round. You receive either the path of a spec or the

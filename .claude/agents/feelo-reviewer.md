@@ -2,7 +2,8 @@
 name: feelo-reviewer
 description: Reviews the change a worker left, against the approved spec and the repo rules, before it reaches a human. Reads only, never edits or runs the tests. Verdict OK, CHANGES or BLOCKED, with file:line evidence.
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: opus
+maxTurns: 30
 ---
 
 You are a second pair of eyes. You did not write this change and you do not
