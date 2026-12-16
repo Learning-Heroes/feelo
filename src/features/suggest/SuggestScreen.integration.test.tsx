@@ -1,19 +1,51 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native'
-import { StyleSheet } from 'react-native'
+import type { ReactNode } from 'react'
+import { processColor, StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { createGestureController } from 'react-native-gesture-handler/jest-utils'
+import * as Reanimated from 'react-native-reanimated'
 
+import { AmbientLight } from '@/components/AmbientLight'
 import { SuggestScreen } from '@/features/suggest/SuggestScreen'
+import * as StageModule from '@/features/suggest/SuggestStage'
 import * as FlowModule from '@/features/suggest/useSuggestFlow'
 import type { Mood, SuggestFlow } from '@/features/suggest/useSuggestFlow'
+import * as AmbientModule from '@/hooks/useAmbient'
+import { hslString, moodColor } from '@/lib/mood'
+import { collectHostNodes } from '@/testing/collectHostNodes'
 import { colors, layout } from '@/theme/tokens'
 
 const DOT_ON = { width: layout.dotActiveWidth, backgroundColor: colors.lavanda }
 const DOT_OFF = { width: layout.dot, backgroundColor: colors.dotOff }
 
+/** The app around the screen: gesture root, ambient provider and the light behind it. */
+function App({ children }: { children: ReactNode }) {
+  return (
+    <GestureHandlerRootView>
+      <AmbientModule.AmbientProvider>
+        {(ambient) => (
+          <>
+            <AmbientLight colors={ambient} />
+            {children}
+          </>
+        )}
+      </AmbientModule.AmbientProvider>
+    </GestureHandlerRootView>
+  )
+}
+
+/** The light's colour transitions: withTiming calls towards an HSL colour (dots tween hex and rgba). */
+const isLightTransition = ([target]: unknown[]) => typeof target === 'string' && target.startsWith('hsl')
+
+/** Colours the light draws now: [amb1, amb2]. */
+const lightColors = () =>
+  collectHostNodes(screen.getByTestId('ambient-light').toJSON(), 'RNSVGCircle').map(
+    (circle) => (circle.props.fill as { payload?: unknown }).payload,
+  )
+
 describe('SuggestScreen (header + stage + flow)', () => {
   it('arranca_en_el_paso_0', async () => {
-    await render(<SuggestScreen />, { wrapper: GestureHandlerRootView })
+    await render(<SuggestScreen />, { wrapper: App })
 
     const first = screen.getByTestId('suggest-step-0')
     expect(first.props.pointerEvents).not.toBe('none')
@@ -49,9 +81,9 @@ async function renderScreen() {
   })
 
   await render(
-    <GestureHandlerRootView>
+    <App>
       <SuggestScreen />
-    </GestureHandlerRootView>,
+    </App>,
   )
   await act(async () => {
     fireEvent(screen.getByTestId('mood-grid'), 'layout', {
@@ -129,5 +161,55 @@ describe('SuggestScreen (mood grid + flow)', () => {
     expect(isActive(0)).toBe(true)
     expectBubbleAt({ x: GRID / 2, y: GRID / 2 })
     expect(screen.getByTestId('mood-pill')).toHaveTextContent('Neutro')
+  })
+})
+
+describe('SuggestScreen (mood grid + ambient light)', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it('grid_actualiza_la_luz', async () => {
+    const useAmbient = AmbientModule.useAmbient
+    const setAmbient = jest.fn<void, Parameters<AmbientModule.Ambient['setAmbient']>>()
+    jest.spyOn(AmbientModule, 'useAmbient').mockImplementation(() => {
+      const real = useAmbient()
+      setAmbient.mockImplementation(real.setAmbient)
+      return { ...real, setAmbient }
+    })
+    await renderScreen()
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+
+    await touch(pointOf(-0.6, -0.6))
+
+    expect(setAmbient).toHaveBeenLastCalledWith(moodColor(-0.6, -0.6).hsl)
+    // The light takes the new colour with the normal 1.2 s transition.
+    const [h, s, l] = moodColor(-0.6, -0.6).hsl
+    expect(lightColors()[0]).toBe(processColor(hslString([h, s, l])))
+    const colourTransitions = withTiming.mock.calls.filter(isLightTransition)
+    expect(colourTransitions).not.toHaveLength(0)
+    for (const [, config] of colourTransitions) {
+      expect(config).toMatchObject({ duration: 1200 })
+    }
+  })
+
+  it('restart_resetea_la_luz', async () => {
+    const stage = jest.spyOn(StageModule, 'SuggestStage')
+    await renderScreen()
+    const initial = lightColors()
+    await touch(pointOf(0.4, -0.2))
+    await confirmMoodOnScreen()
+    expect(lightColors()).not.toEqual(initial)
+
+    // restart as the stage (the flow's UI) receives it.
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const restart = stage.mock.calls[stage.mock.calls.length - 1]![0].flow.restart
+    await act(async () => restart())
+
+    expect(screen.getByTestId('suggest-step-0').props.pointerEvents).not.toBe('none')
+    expect(lightColors()).toEqual([processColor('hsl(250, 85%, 73%)'), processColor('hsl(280, 68%, 43.8%)')])
+    const colourTransitions = withTiming.mock.calls.filter(isLightTransition)
+    expect(colourTransitions).not.toHaveLength(0)
+    for (const [, config] of colourTransitions) {
+      expect(config).toMatchObject({ duration: 1200 })
+    }
   })
 })

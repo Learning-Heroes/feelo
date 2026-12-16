@@ -1,8 +1,10 @@
 import { act, render, renderHook, screen } from '@testing-library/react-native'
+import type { ReactNode } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { SuggestScreen } from '@/features/suggest/SuggestScreen'
 import { useSuggestFlow } from '@/features/suggest/useSuggestFlow'
+import { AmbientProvider } from '@/hooks/useAmbient'
 
 // Route files can't live in app/ next to a test, so the real route is imported here.
 import SugerirRoute from '../../../app/(app)/(tabs)/sugerir'
@@ -19,15 +21,24 @@ function withFunctionPlaceholders(tree: unknown): unknown {
   )
 }
 
+/** Gesture root and the ambient provider MoodGrid reads. */
+function Root({ children }: { children: ReactNode }) {
+  return (
+    <GestureHandlerRootView>
+      <AmbientProvider>{children}</AmbientProvider>
+    </GestureHandlerRootView>
+  )
+}
+
 describe('SuggestScreen', () => {
   afterEach(() => jest.restoreAllMocks())
 
   it('ruta_sugerir_solo_devuelve_la_pantalla', async () => {
-    const { unmount } = await render(<SuggestScreen />, { wrapper: GestureHandlerRootView })
+    const { unmount } = await render(<SuggestScreen />, { wrapper: Root })
     const expected = screen.toJSON()
     await unmount()
 
-    await render(<SugerirRoute />, { wrapper: GestureHandlerRootView })
+    await render(<SugerirRoute />, { wrapper: Root })
 
     expect(withFunctionPlaceholders(screen.toJSON())).toEqual(withFunctionPlaceholders(expected))
   })
@@ -35,7 +46,7 @@ describe('SuggestScreen', () => {
   it('no_hay_peticiones_de_red', async () => {
     const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.reject(new Error('no network')))
 
-    await render(<SuggestScreen />, { wrapper: GestureHandlerRootView })
+    await render(<SuggestScreen />, { wrapper: Root })
     expect(screen.getByText('Paso 1 · Tu momento')).toBeOnTheScreen()
 
     const { result } = await renderHook(() => useSuggestFlow())

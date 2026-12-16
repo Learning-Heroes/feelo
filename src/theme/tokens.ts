@@ -36,6 +36,10 @@ export const colors = {
   moodPillHighlight: 'rgba(255,255,255,.2)',
   // MoodFace sphere border (task "Color y cara").
   moodFaceBorder: 'rgba(255,255,255,.4)',
+  // Ambient light (task "Values (MVP)"): vignette edge colour, and the screen backgrounds that let
+  // the light show through.
+  vignette: 'rgba(5,5,10,.7)',
+  transparent: 'transparent',
 } as const
 
 export const radius = {
@@ -130,6 +134,27 @@ export const layout = {
     closedEyes: ['M11 16q3 2 6 0', 'M23 16q3 2 6 0'],
     closedEyeStroke: 2.4,
   },
+  // Ambient light behind the tabs (task "Values (MVP)"). Sizes and offsets in vmax.
+  ambient: {
+    // vmax = max(screen width, screen height) / 100.
+    vmax: 100,
+    blob1: { size: 70, left: -25, top: -30, opacity: 0.28 },
+    blob2: { size: 55, right: -20, bottom: -18, opacity: 0.26 },
+    // Very soft edges (equiv. blur 80) as a radial gradient: blob opacity from centre to edge.
+    fade: [
+      { offset: 0, opacity: 1 },
+      { offset: 1, opacity: 0 },
+    ],
+    // Elliptical radial gradient centred (50%, 130%) of the screen: transparent to 35% → colors.vignette.
+    vignette: {
+      cx: 0.5,
+      cy: 1.3,
+      stops: [
+        { offset: 0.35, opacity: 0 },
+        { offset: 1, opacity: 1 },
+      ],
+    },
+  },
 } as const
 
 // Brand book §9: cubic-bezier control points of motion.spring, and durations in ms.
@@ -147,6 +172,17 @@ export const motion = {
     stepOpacity: 450,
     stepTransform: 500,
     dots: 450,
+    // motion.ambient ("nunca más rápido") and motion.journey.
+    ambient: 1200,
+    journey: 2500,
+  },
+  // CSS `ease` (motion.ambient) and `ease-in-out` (motion.journey and the ambient drift).
+  ambientEase: [0.25, 0.1, 0.25, 1],
+  easeInOut: [0.42, 0, 0.58, 1],
+  // Ambient blobs drift back and forth to translate(x vmax, y vmax) scale(scale), duration in ms.
+  drift: {
+    blob1: { x: 7, y: 6, scale: 1.12, duration: 20000 },
+    blob2: { x: -6, y: -7, scale: 1.08, duration: 24000 },
   },
   // Inactive Suggest step screens: lateral offset and scale.
   step: { offset: 50, scale: 0.97 },
@@ -157,6 +193,15 @@ export const motion = {
   // Brand book §9: "continuo, ligado al gesto". No duration: the face and colour are a pure
   // function of the bubble position and follow the finger with no tween.
   morph: { mode: 'continuous', drivenBy: 'gesture' },
+} as const
+
+// Ambient light colour (task "Values (MVP)"), HSL. amb1 = hsl(h, s, l);
+// amb2 = hsl((h + hueShift) mod hueTurn, s × saturation, l × lightness).
+export const ambient = {
+  // Neutro violeta.
+  initial: [250, 85, 73],
+  amb2: { hueShift: 30, saturation: 0.8, lightness: 0.6 },
+  hueTurn: 360,
 } as const
 
 // Glass surface variants: tint for the blur fallback, solid for Reduce Transparency.

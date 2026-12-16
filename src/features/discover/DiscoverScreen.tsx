@@ -20,6 +20,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: rt.insets.top,
     paddingBottom: rt.insets.bottom,
     paddingHorizontal: theme.spacing.lg,
-    backgroundColor: theme.colors.noche,
+    backgroundColor: theme.colors.transparent,
   },
 }))
