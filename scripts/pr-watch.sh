@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Watch the PRs of the tasks in flight and tell the agent that owns each one (decisions/0018).
-# Usage: scripts/pr-watch.sh [--once]      Ctrl-C to leave. Polls every FACTORY_WATCH_SECS (default 60).
+# Usage: scripts/pr-watch.sh [--once]      start-task.sh starts it (one for all tasks); Ctrl-C to leave. Polls every FACTORY_WATCH_SECS (default 60).
 # No model, no tokens: gh + jq + herdr. It only reads GitHub and types a prompt into a herdr agent.
 #   conflicts / CI failed / new comments -> the task's coordinator, detail in <worktree>/.factory-pr-event.md
 #   opened / merged / closed             -> the orchestrator (Notion status, scripts/end-task.sh)
@@ -39,6 +39,7 @@ once() {
   prs=${FACTORY_PR_JSON:-$(gh pr list --state all --limit 40 --json number,headRefName,state,mergeable,url,title,statusCheckRollup,comments,reviews)}
   jq -c '.[] | select(.headRefName | startswith("feat/"))' <<<"$prs" | while read -r pr; do
     n=$(jq -r .number <<<"$pr"); slug=$(jq -r '.headRefName | ltrimstr("feat/")' <<<"$pr")
+    [ -d "$root/$slug" ] || continue   # only the tasks in flight, not old PRs
     st=$(jq -r .state <<<"$pr"); url=$(jq -r .url <<<"$pr")
     seen=$(jq -c --arg n "$n" '.[$n] // {}' "$state")
     new=$seen
@@ -89,4 +90,5 @@ $log" && send "$slug" "PR-EVENT #$n: CI failed ($failed). Read .factory-pr-event
 
 if [ "${1:-}" = --once ]; then once; exit 0; fi
 echo "pr-watch: every ${FACTORY_WATCH_SECS:-60}s, Ctrl-C to leave"
-while true; do once; sleep "${FACTORY_WATCH_SECS:-60}"; done
+# One watcher for every task. It leaves when the last worktree is gone; start-task.sh brings it back.
+while [ -n "$(ls -A "$root" 2>/dev/null)" ]; do once; sleep "${FACTORY_WATCH_SECS:-60}"; done
