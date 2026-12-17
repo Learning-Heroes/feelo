@@ -33,6 +33,17 @@ specs/TEMPLATE.md first.
   touches the schema or auth, or is product copy the task owner must write. The
   human reads one list of assumptions and says "aprobada"; do not ask for a
   decision you can default.
+- **`Open:` is for a human and nothing else.** Before writing one, ask: "would
+  the worker build the wrong thing without a person answering?" If you can name
+  a default, you have decided: it is an `Assumption:`, never an `Open:`, even
+  if you would like someone to confirm it. A spec with no `Open:` line is the
+  normal case. Never write an `Open:` line that carries a "proposed default".
+  These are Assumptions, not questions: copy as constants in one `*Copy.ts`
+  file while the app has no i18n (the convention is already in the repo);
+  brand colours inside mock data; removing or keeping what the task text
+  itself says to remove or keep (note the test it breaks under Planned
+  changes). A fact you could not check is not a question either: write it as
+  `Check:` for the worker to settle and report.
 - Planned changes include the test helpers the criteria need, `jest/` mocks
   among them: a worker may not touch a file the spec did not plan.
 - Planned changes and criteria use the names from that section, so they
