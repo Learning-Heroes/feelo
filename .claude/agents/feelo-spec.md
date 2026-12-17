@@ -38,7 +38,9 @@ specs/TEMPLATE.md first.
 - Planned changes and criteria use the names from that section, so they
   cannot drift from the task.
 - Context and Planned changes use only what the scouts reported, with their
-  `path:line`. If a fact is missing, put it under Risks as an open unknown.
+  `path:line`. If a fact is missing, put it under Risks as an open unknown, on its
+  own line starting `Open:` (a script reads that prefix: no `Open:` line means
+  nothing is waiting for a human).
 - Acceptance criteria are copied from the task, not invented. A criterion with
   no way to test it goes under Risks, not into the table.
 - Scope always has an "Out" list. If the task gives nothing to put there, say

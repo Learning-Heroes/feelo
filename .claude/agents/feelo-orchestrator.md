@@ -82,7 +82,9 @@ never has to type a loop. A message that is exactly `INTAKE` means: do one pass.
    discover (the assignee column stores the user's URL, so match by id):
    `SELECT url, Title, EffortLevel FROM "collection://3cdbd3bd-193b-801a-9392-000b3da41d9b" WHERE Status = 'Not started' AND "Assignee(Null if Agent)" LIKE '%<user id>%'`
    `Blocked` is another status, so it never comes back.
-4. **For each page**, in order: run steps 1 to 3 on it. `STARTED`: set the page
+4. **For each page**, in order: run steps 1 to 3 on it, with `Origin: intake` as
+   the first line of the task text you pass to start-task.sh (only this path
+   writes it; a chat task never does). `STARTED`: set the page
    to Status `In progress` and StartedAt today (the status is what stops it from
    being picked twice). NOT READY: leave the page as it is, and say it once in
    this pane (page title and questions); do not ask again on the next pass

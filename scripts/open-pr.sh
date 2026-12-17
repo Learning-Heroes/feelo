@@ -67,6 +67,10 @@ fi
 
 body=$(mktemp)
 {
+  if [ -n "$spec" ] && grep -q '^- Approved-by: auto' "$spec"; then
+    echo "> ⚠️ **Spec aprobada automáticamente** (interruptor de sesión, decisions/0021): ninguna persona la leyó antes del código. Revísala con este PR."
+    echo
+  fi
   echo "## Tarea y spec"
   echo
   if [ -n "$spec" ]; then
