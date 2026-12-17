@@ -6,6 +6,7 @@ words. The worker writes it, the reviewer checks it. Format: Keep a Changelog.
 ## Unreleased
 
 ### Added
+- Login and Register have a "Continuar con Google" button: you sign in with your Google account in the browser and come back to the app signed in; Google accounts get a username automatically.
 - Discover: a deck of clips you swipe in four directions (up loved, right liked, left disliked, down not seen), with a coloured label while you drag, a toast confirming your reaction and a counter; the deck is endless for now (mock data).
 - Suggest steps 2 and 3: pick what you want ("Súbeme el ánimo", "Acompáñame" or "Sorpréndeme") and the ambient light travels slowly to the colour of the mood you are heading for, then choose Película or Serie on two big cards; one tap counts, and with Reduce Motion the cards just fade in.
 - Suggest step 1: drag a face bubble across a mood grid (mood × energy) to say how you feel; it changes colour and expression, a pill names the mood, and "Este es mi mood" moves on to step 2.

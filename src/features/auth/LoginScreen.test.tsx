@@ -6,11 +6,13 @@ import { LoginScreen } from '@/features/auth/LoginScreen'
 import { supabase } from '@/lib/supabase'
 
 jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }))
+jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }))
 jest.mock('@/lib/supabase', () => ({
-  supabase: { auth: { signInWithPassword: jest.fn() } },
+  supabase: { auth: { signInWithPassword: jest.fn(), signInWithOAuth: jest.fn() } },
 }))
 
 const signIn = jest.mocked(supabase.auth.signInWithPassword)
+const signInWithOAuth = jest.mocked(supabase.auth.signInWithOAuth)
 
 async function fillAndSubmit(email: string, password: string) {
   await fireEvent.changeText(screen.getByLabelText('Email'), email)
@@ -71,5 +73,25 @@ describe('LoginScreen', () => {
     await fireEvent.press(screen.getByRole('link', { name: '¿No tienes cuenta? Regístrate' }))
 
     expect(router.replace).toHaveBeenCalledWith('/register')
+  })
+
+  it('boton_google_en_login_y_registro', async () => {
+    await render(<LoginScreen />)
+
+    expect(screen.getByRole('button', { name: 'Continuar con Google' })).toBeTruthy()
+    expect(screen.getByText('Continuar con Google')).toBeTruthy()
+  })
+
+  it('proveedor_deshabilitado_muestra_mensaje', async () => {
+    signInWithOAuth.mockResolvedValue({
+      data: { provider: 'google', url: null },
+      error: new AuthApiError('Unsupported provider: provider is not enabled', 400, 'provider_disabled'),
+    })
+    await render(<LoginScreen />)
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar con Google' }))
+
+    expect(await screen.findByText('Este método de acceso no está disponible. Prueba con email y contraseña.')).toBeTruthy()
+    expect(signIn).not.toHaveBeenCalled()
   })
 })

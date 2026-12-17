@@ -56,7 +56,103 @@ describe('trigger on_auth_user_created', () => {
   })
 })
 
+// What Google sign-in creates: an auth user whose metadata has a name but no username.
+const USERNAME_FORMAT = /^[a-z0-9_]{3,20}$/
+
+async function createGoogleStyleUser(email: string): Promise<{ id: string; username: string }> {
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    email_confirm: true,
+    user_metadata: { full_name: 'Google Person', name: 'Google Person', email_verified: true },
+  })
+  if (error) throw error
+  const { data: row, error: rowError } = await admin.from('user').select('username').eq('id', data.user.id).single()
+  if (rowError) {
+    await admin.auth.admin.deleteUser(data.user.id)
+    throw rowError
+  }
+  return { id: data.user.id, username: row.username }
+}
+
+describe('trigger for accounts without username (Google)', () => {
+  const created: string[] = []
+
+  afterEach(async () => {
+    for (const id of created.splice(0)) await admin.auth.admin.deleteUser(id)
+  })
+
+  it('usuario_google_crea_fila_con_username', async () => {
+    const user = await createGoogleStyleUser(`google_${Date.now() % 1_000_000}@gmail.test`)
+    created.push(user.id)
+
+    expect(user.username).toMatch(USERNAME_FORMAT)
+  })
+
+  it('username_colision_genera_otro', async () => {
+    // The seed already has usuario_a: the email's local part would produce the same username.
+    const first = await createGoogleStyleUser('usuario_a@gmail.test')
+    created.push(first.id)
+    const second = await createGoogleStyleUser('Usuario.A@otro.test')
+    created.push(second.id)
+
+    for (const user of [first, second]) {
+      expect(user.username).toMatch(USERNAME_FORMAT)
+      expect(user.username).not.toBe('usuario_a')
+    }
+    expect(second.username).not.toBe(first.username)
+  })
+
+  it.each([
+    'Jo.Ana+Promo-2026@Feelo.test',
+    'A@feelo.test',
+    'un.email.con.una.parte.local.larguisima@feelo.test',
+    '...@feelo.test',
+  ])('email_con_caracteres_raros (%s)', async (email) => {
+    const user = await createGoogleStyleUser(email)
+    created.push(user.id)
+
+    expect(user.username).toMatch(USERNAME_FORMAT)
+  })
+
+  it('rls_user_intacta', async () => {
+    const user = await createGoogleStyleUser(`rls_${Date.now() % 1_000_000}@gmail.test`)
+    created.push(user.id)
+
+    const { data, error } = await a.client.from('user').select('*').eq('id', user.id)
+    expect(error).toBeNull()
+    expect(data).toEqual([])
+    const own = await a.client.from('user').select('id, username')
+    expect(own.data).toEqual([{ id: a.id, username: 'usuario_a' }])
+  })
+})
+
 describe('signUp from the app (email confirmation off)', () => {
+  it('registro_email_mantiene_username', async () => {
+    const username = `email_${Date.now() % 1_000_000}`
+    const { data, error } = await createClient(url, anonKey, noSession).auth.signUp({
+      email: `${username}@feelo.test`,
+      password: 'Feelo#2026',
+      options: { data: { username, country: 'ES', language: 'es-ES' } },
+    })
+    if (error) throw error
+    try {
+      const { data: row } = await admin.from('user').select('username').eq('id', data.user?.id ?? '').single()
+      expect(row).toEqual({ username })
+    } finally {
+      if (data.user) await admin.auth.admin.deleteUser(data.user.id)
+    }
+  })
+
+  it('an email sign-up with a taken username still fails', async () => {
+    const { data, error } = await createClient(url, anonKey, noSession).auth.signUp({
+      email: `taken_${Date.now() % 1_000_000}@feelo.test`,
+      password: 'Feelo#2026',
+      options: { data: { username: 'usuario_a' } },
+    })
+    if (data.user) await admin.auth.admin.deleteUser(data.user.id)
+    expect(error).not.toBeNull()
+  })
+
   it('returns a session and the user can read its own row', async () => {
     const username = `signup_${Date.now() % 1_000_000}`
     const client = createClient(url, anonKey, noSession)
