@@ -9,7 +9,7 @@ a conflict, a failing CI job or a review comment waited for the human to relay
 it. Webhooks need a public endpoint; the factory runs on a laptop.
 
 ## Decision
-- `scripts/pr-watch.sh` polls `gh pr list` (no model, no tokens) for the `feat/*`
+- `scripts/pr-watch.sh` (one for all tasks; `start-task.sh` starts it, it leaves when no worktree is left) polls `gh pr list` (no model, no tokens) for the `feat/*`
   PRs of the tasks in flight and sends each event once (state in
   `.git/factory-pr-state.json`), as a prompt typed with `herdr agent prompt`.
 - Conflicts, CI failures and new comments go to the task's **coordinator**, with
