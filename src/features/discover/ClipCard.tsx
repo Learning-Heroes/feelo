@@ -66,7 +66,8 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.radius.card,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: theme.colors.surfaceBorder,
-    backgroundColor: theme.colors.surface,
+    // Opaque so the stacked cards behind never show through.
+    backgroundColor: theme.glass.panel.solid,
   },
   clipArea: {
     aspectRatio: theme.layout.clipAspectRatio,
