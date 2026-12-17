@@ -6,6 +6,7 @@ words. The worker writes it, the reviewer checks it. Format: Keep a Changelog.
 ## Unreleased
 
 ### Added
+- Login and Register have a "Continuar con Google" button: you sign in with your Google account in the browser and come back to the app signed in; Google accounts get a username automatically.
 - Discover: a deck of clips you swipe in four directions (up loved, right liked, left disliked, down not seen), with a coloured label while you drag, a toast confirming your reaction and a counter; the deck is endless for now (mock data).
 - Suggest step 1: drag a face bubble across a mood grid (mood × energy) to say how you feel; it changes colour and expression, a pill names the mood, and "Este es mi mood" moves on to step 2.
 - Several tasks can now run at the same time: each one gets its own worktree, branch and terminal pane with a coordinator, the number in flight is capped, and two tasks that plan to change the same file are caught before the work starts.

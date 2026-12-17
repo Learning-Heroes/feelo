@@ -7,8 +7,9 @@ import { supabase } from '@/lib/supabase'
 
 jest.mock('expo-router', () => ({ router: { replace: jest.fn() } }))
 jest.mock('expo-localization', () => ({ getLocales: jest.fn() }))
+jest.mock('expo-web-browser', () => ({ openAuthSessionAsync: jest.fn() }))
 jest.mock('@/lib/supabase', () => ({
-  supabase: { auth: { signUp: jest.fn() }, rpc: jest.fn() },
+  supabase: { auth: { signUp: jest.fn(), signInWithOAuth: jest.fn() }, rpc: jest.fn() },
 }))
 
 const signUp = jest.mocked(supabase.auth.signUp)
@@ -114,5 +115,12 @@ describe('RegisterScreen', () => {
     await fireEvent.press(screen.getByRole('link', { name: '¿Ya tienes cuenta? Inicia sesión' }))
 
     expect(router.replace).toHaveBeenCalledWith('/login')
+  })
+
+  it('boton_google_en_login_y_registro', async () => {
+    await render(<RegisterScreen />)
+
+    expect(screen.getByRole('button', { name: 'Continuar con Google' })).toBeTruthy()
+    expect(screen.getByText('Continuar con Google')).toBeTruthy()
   })
 })

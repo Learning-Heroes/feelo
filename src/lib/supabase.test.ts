@@ -31,6 +31,24 @@ describe('supabase client', () => {
     expect(loadClient().supabase.from).toEqual(expect.any(Function))
   })
 
+  it('uses the PKCE flow and does not detect the session in the URL', () => {
+    withEnv()
+    const supabaseJs = jest.requireActual<typeof import('@supabase/supabase-js')>('@supabase/supabase-js')
+    const createClient = jest.fn(supabaseJs.createClient)
+    jest.doMock('@supabase/supabase-js', () => ({ ...supabaseJs, createClient }))
+
+    loadClient()
+
+    expect(createClient).toHaveBeenCalledTimes(1)
+    expect(createClient).toHaveBeenCalledWith(
+      'http://127.0.0.1:54321',
+      'anon-key',
+      expect.objectContaining({
+        auth: expect.objectContaining({ flowType: 'pkce', detectSessionInUrl: false }),
+      }),
+    )
+  })
+
   it('refresco_con_appstate', () => {
     withEnv()
     let onChange: ((state: AppStateStatus) => void) | undefined

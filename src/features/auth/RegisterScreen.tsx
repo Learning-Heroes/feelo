@@ -5,8 +5,10 @@ import { useForm } from 'react-hook-form'
 import { AuthScreen } from '@/features/auth/AuthScreen'
 import { AuthSubmitButton } from '@/features/auth/AuthSubmitButton'
 import { AuthTextField } from '@/features/auth/AuthTextField'
+import { GoogleButton } from '@/features/auth/GoogleButton'
 import { messages } from '@/features/auth/messages'
 import { registerSchema } from '@/features/auth/schemas'
+import { useGoogleSignIn } from '@/features/auth/useGoogleSignIn'
 import { useRegister } from '@/features/auth/useRegister'
 
 export function RegisterScreen() {
@@ -15,11 +17,12 @@ export function RegisterScreen() {
     defaultValues: { email: '', username: '', password: '', confirmPassword: '' },
   })
   const { submit, isSubmitting, error } = useRegister()
+  const google = useGoogleSignIn()
 
   return (
     <AuthScreen
       title={messages.register.title}
-      error={error}
+      error={error ?? google.error}
       linkLabel={messages.register.toLogin}
       onLinkPress={() => router.replace('/login')}
     >
@@ -58,6 +61,7 @@ export function RegisterScreen() {
         textContentType="newPassword"
       />
       <AuthSubmitButton label={messages.register.submit} isSubmitting={isSubmitting} onPress={handleSubmit(submit)} />
+      <GoogleButton isSubmitting={google.isSubmitting} onPress={() => google.submit()} />
     </AuthScreen>
   )
 }

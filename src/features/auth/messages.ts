@@ -16,6 +16,9 @@ export const messages = {
     password: 'Contraseña',
     confirmPassword: 'Repetir contraseña',
   },
+  google: {
+    continue: 'Continuar con Google',
+  },
   logout: 'Cerrar sesión',
   errors: {
     invalidEmail: 'Introduce un email válido.',
@@ -27,6 +30,8 @@ export const messages = {
     usernameTaken: 'Ese nombre de usuario ya está en uso.',
     invalidCredentials: 'Email o contraseña incorrectos.',
     weakPassword: 'La contraseña no cumple los requisitos de seguridad.',
+    // Draft copy, to confirm with product.
+    providerUnavailable: 'Este método de acceso no está disponible. Prueba con email y contraseña.',
     rateLimited: 'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.',
     offline: 'No hay conexión. Revisa tu red e inténtalo de nuevo.',
     unknown: 'Algo ha fallado. Inténtalo de nuevo.',
