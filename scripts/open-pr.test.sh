@@ -69,4 +69,11 @@ grep -q -- '--base main --head feat/demo' "$t/gh_args.txt"
 grep -q 'the demo screen' "$t/gh_body.txt"
 grep -q 'Shows the demo' "$t/gh_body.txt"
 grep -q 'Definition of Done' "$t/gh_body.txt"
+
+# the task file names its base as origin/main: accepted, and the PR goes to main
+echo 'export const a = 2' > src/a.ts
+printf '# Changelog\n\n## Unreleased\n\n- Added: the demo screen.\n- Changed: the demo.\n' > CHANGELOG.md
+out=$(run specs/demo.md origin/main)
+echo "$out" | grep -q '^OPENED: https://example.test/pr/1 (base main' || { echo "origin/main as base failed: $out"; exit 1; }
+grep -q -- '--base main --head feat/demo' "$t/gh_args.txt"
 echo "open-pr: ok"

@@ -48,11 +48,15 @@ fi
 
 cmd="claude --agent feelo-coordinator 'Run the task in .factory-task.md.'"
 if [ "${HERDR_ENV:-}" = 1 ] && command -v herdr >/dev/null && command -v jq >/dev/null; then
-  out=$(herdr pane split --current --direction right --cwd "$path" --no-focus)
-  pane=$(jq -r '.result.pane.pane_id // empty' <<<"$out")
-  [ -n "$pane" ] || refuse "herdr returned no pane id (the worktree is kept at $path)."
+  # Each task is its own space in herdr's sidebar (not a split of the orchestrator's pane).
+  out=$(herdr workspace create --cwd "$path" --label "$slug" --no-focus)
+  ws=$(jq -r '[.. | .workspace_id? // empty][0] // empty' <<<"$out")
+  [ -n "$ws" ] || refuse "herdr returned no workspace id (the worktree is kept at $path)."
+  pane=$(jq -r '[.. | .pane_id? // empty][0] // empty' <<<"$out")
+  [ -n "$pane" ] || pane=$(herdr pane list --workspace "$ws" | jq -r '[.. | .pane_id? // empty][0] // empty')
+  [ -n "$pane" ] || refuse "herdr returned no pane in workspace $ws (the worktree is kept at $path)."
   herdr pane run "$pane" "$cmd" >/dev/null
-  echo "STARTED: $branch in $path (herdr pane $pane)"
+  echo "STARTED: $branch in $path (herdr space $slug, pane $pane)"
 else
   echo "STARTED: $branch in $path"
   echo "LAUNCH: cd $path && $cmd"

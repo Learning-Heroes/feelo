@@ -56,19 +56,20 @@ out=$(bash scripts/end-task.sh a-task) || fail "end a-task: $out"
 [ ! -d "$wt/a-task" ] || fail "worktree still there"
 git show-ref -q refs/heads/feat/a-task || fail "branch was deleted"
 
-# 5. Inside herdr the task opens in its own pane; the stub records what was asked.
+# 5. Inside herdr the task opens as its own space (sidebar entry); the stub records what was asked.
 mkdir "$tmp/bin"
 cat > "$tmp/bin/herdr" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >> "$HERDR_LOG"
-[ "$1 $2" = "pane split" ] && echo '{"result":{"pane":{"pane_id":"w1:p9"}}}'
+[ "$1 $2" = "workspace list" ] && echo '{"result":{"workspaces":[{"label":"d-task","workspace_id":"w7"},{"label":"ORCH","workspace_id":"w1"}]}}'
+[ "$1 $2" = "workspace create" ] && echo '{"result":{"workspace":{"workspace_id":"w7"},"root_pane":{"pane_id":"w7:p1"}}}'
 exit 0
 STUB
 chmod +x "$tmp/bin/herdr"
 out=$(HERDR_LOG="$tmp/herdr.log" HERDR_ENV=1 PATH="$tmp/bin:$PATH" bash scripts/start-task.sh d-task main "$tmp/task.md") || fail "start d-task: $out"
-[[ "$out" == *"herdr pane w1:p9"* ]] || fail "pane not reported: $out"
-grep -q -- "--cwd $wt/d-task" "$tmp/herdr.log" || fail "pane not opened in the worktree"
-grep -q 'pane run w1:p9 claude --agent feelo-coordinator' "$tmp/herdr.log" || fail "coordinator not launched in the pane"
+[[ "$out" == *"herdr space d-task, pane w7:p1"* ]] || fail "pane not reported: $out"
+grep -q -- "workspace create --cwd $wt/d-task --label d-task" "$tmp/herdr.log" || fail "space not created in the worktree with the task label"
+grep -q 'pane run w7:p1 claude --agent feelo-coordinator' "$tmp/herdr.log" || fail "coordinator not launched in the pane"
 
 # 6. Two tasks that plan to touch the same file are caught from their specs, by code.
 spec() { # <worktree> <name> <paths...>
@@ -84,5 +85,11 @@ if out=$(bash scripts/check-overlap.sh specs/d.md 2>&1); then fail "overlap not 
 spec "$wt/d-task" d src/z.ts
 out=$(bash scripts/check-overlap.sh specs/d.md) || fail "false overlap: $out"
 [ "$out" = "NO OVERLAP" ] || fail "unexpected output: $out"
+
+# Ending the task inside herdr closes its space, and only that one.
+rm -rf "$wt/d-task/specs"; cd "$repo"
+HERDR_LOG="$tmp/herdr.log" HERDR_ENV=1 PATH="$tmp/bin:$PATH" bash scripts/end-task.sh d-task >/dev/null || fail "end d-task"
+grep -q 'workspace close w7' "$tmp/herdr.log" || fail "space of d-task not closed"
+grep -q 'workspace close w1' "$tmp/herdr.log" && fail "closed a space that is not the task's"
 
 echo "parallel: ok"

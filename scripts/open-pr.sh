@@ -14,6 +14,7 @@ case "$branch" in main|staging|"") refuse "you are on '${branch:-detached HEAD}'
 
 spec="${1:-}"
 base="${2:-}"
+base="${base#origin/}"   # the task file says origin/main; here a base is a branch name
 if [ -z "$spec" ]; then
   for f in specs/*.md; do
     [ "$f" = specs/TEMPLATE.md ] && continue
@@ -55,7 +56,7 @@ subject="$type: $title"
 if [ -n "$(git diff --cached --name-only)" ]; then
   git commit -q -m "$subject" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 fi
-files=$(git diff --name-only "origin/$base...HEAD" 2>/dev/null | wc -l | tr -d ' ')
+files=$(git diff --name-only "origin/$base...HEAD" 2>/dev/null | wc -l | tr -d ' ') || files=?
 
 git push -q -u origin "$branch"
 
