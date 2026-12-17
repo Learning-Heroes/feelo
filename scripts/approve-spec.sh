@@ -16,7 +16,7 @@ esac
 line=$(grep -n '^- Status:' "$spec" | head -1 | cut -d: -f1 || true)
 [ -n "$line" ] || { echo "REFUSED: $spec has no '- Status:' line"; exit 1; }
 who=$(git config user.name || echo unknown)
-stamp="- Approved-by: $who, $(date +%F), /approve-spec"
+stamp="- Approved-by: ${APPROVE_BY:-$who, $(date +%F), /approve-spec}"   # APPROVE_BY: only auto-approve.sh sets it (decisions/0021)
 tmp=$(mktemp)
 
 if sed -n "${line}p" "$spec" | grep -q '^- Status: approved'; then

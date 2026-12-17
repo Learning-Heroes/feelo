@@ -52,6 +52,14 @@ If the estimate is above 13 SP, say it must be split and stop.
   again when it reports: a revision voids the approval, so it will need a new
   "aprobada".
 
+- **Auto-approval (decisions/0021).** `SPEC-AUTO-APPROVED <path>` typed into your
+  pane means a script, switched on by the human for the session, approved a spec
+  for a task that came from the intake. Read the file: the same two lines must be
+  there, and `Approved-by:` says `auto`. Then go to step 5. You never ask for it,
+  never run anything to get it, and every answer from then on (the PR report
+  too) says "spec approved automatically, no human read it". Without that
+  message and that record, checkpoint 1 is the human's, as always.
+
 # 4. Answer at checkpoint 1 (under 25 lines)
 READY: restatement, the two reports condensed to one line each, the estimate
 with its sum and Fibonacci value, and the path. For 3 SP or more, add the spec

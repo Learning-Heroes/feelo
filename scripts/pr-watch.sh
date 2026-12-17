@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Watch the PRs of the tasks in flight and tell the agent that owns each one (decisions/0018).
+# Also runs the checkpoint-1 bypass pass when the human switched it on (decisions/0021).
 # Usage: scripts/pr-watch.sh [--once]      start-task.sh starts it (one for all tasks); Ctrl-C to leave. Polls every FACTORY_WATCH_SECS (default 60).
 # No model, no tokens: gh + jq + herdr. It only reads GitHub and types a prompt into a herdr agent.
 #   conflicts / CI failed / new comments -> the task's coordinator, detail in <worktree>/.factory-pr-event.md
@@ -35,7 +36,11 @@ detail() {
 }
 
 once() {
-  local prs
+  local prs line
+  # Checkpoint-1 bypass (decisions/0021): a no-op unless the human switched it on.
+  bash "$(dirname "$0")/auto-approve.sh" 2>/dev/null | while read -r _ aslug aspec; do
+    send "$aslug" "SPEC-AUTO-APPROVED $aspec: approved by the human's session switch, nobody read it. Read the file and go on."
+  done
   prs=${FACTORY_PR_JSON:-$(gh pr list --state all --limit 40 --json number,headRefName,state,mergeable,url,title,statusCheckRollup,comments,reviews)}
   jq -c '.[] | select(.headRefName | startswith("feat/"))' <<<"$prs" | while read -r pr; do
     n=$(jq -r .number <<<"$pr"); slug=$(jq -r '.headRefName | ltrimstr("feat/")' <<<"$pr")
