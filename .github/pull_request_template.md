@@ -1,7 +1,7 @@
 ## Tarea y spec
 
 - Tarea (Notion): `TODO`
-- Spec: `openspec/changes/TODO/`
+- Spec: `specs/TODO.md`
 
 ## Qué hace este PR
 
