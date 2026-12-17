@@ -65,6 +65,16 @@ export const colors = {
   timeThumbBorder: 'rgba(255,255,255,.7)',
   timeThumbShadow: 'rgba(0,0,0,.4)',
   timeThumbGlow: 'rgba(139,124,246,.55)',
+  // Suggest result (task "Result screen", values of feelo-app.html): poster bottom fade, match
+  // pill, chip border, platform button shadow and highlight, ghost button and alt badge fills.
+  posterFade: ['transparent', 'rgba(10,10,16,.92)'],
+  matchFill: 'rgba(0,0,0,.45)',
+  matchBorder: 'rgba(255,255,255,.2)',
+  chipBorder: 'rgba(255,255,255,.12)',
+  watchShadow: 'rgba(0,0,0,.35)',
+  watchHighlight: 'rgba(255,255,255,.35)',
+  ghostFill: 'rgba(255,255,255,.06)',
+  altBadgeFill: 'rgba(0,0,0,.5)',
   // Profile (task "Valores (MVP, del HTML)"): border of an active platform toggle.
   platformOnBorder: 'rgba(139,124,246,.45)',
   // Discover card top pills, CLIP and duration (prototype .live / .dur): fill and 1 px border.
@@ -74,6 +84,8 @@ export const colors = {
 
 export const radius = {
   sm: 8,
+  // Suggest result alternative cards (prototype --r-md).
+  md: 18,
   card: 26,
   pill: 99,
   dot: 3,
@@ -123,6 +135,25 @@ export const typography = {
   // Suggest step 4: big value Sora 800 40 px with -3 % tracking; scale Sora 600 11.5 px.
   timeValue: { fontFamily: fonts.extrabold, fontSize: 40, letterSpacing: -1.2 },
   timeScale: { fontFamily: fonts.semibold, fontSize: 11.5 },
+  // Suggest result (task "Result screen"): poster emoji 56, badge 11 px 800, title Sora 800 21 px
+  // (-2 % tracking), attribution 10.5 px; alternatives: emoji 28, title 11.5 px, genre 10 px.
+  posterEmoji: { fontSize: 56 },
+  resultBadge: { fontFamily: fonts.extrabold, fontSize: 11 },
+  resultMatch: { fontFamily: fonts.extrabold, fontSize: 12 },
+  resultMeta: { fontFamily: fonts.semibold, fontSize: 11.5 },
+  resultTitle: { fontFamily: fonts.extrabold, fontSize: 21, letterSpacing: -0.42 },
+  resultChip: { fontFamily: fonts.semibold, fontSize: 11.5 },
+  resultWhy: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18.125 },
+  resultWhyBold: { fontFamily: fonts.extrabold },
+  resultWatch: { fontFamily: fonts.extrabold, fontSize: 15 },
+  attribution: { fontFamily: fonts.regular, fontSize: 10.5 },
+  altHeadTitle: { fontFamily: fonts.extrabold, fontSize: 13 },
+  altHeadSubtitle: { fontFamily: fonts.regular, fontSize: 11 },
+  altEmoji: { fontSize: 28 },
+  altBadge: { fontFamily: fonts.extrabold, fontSize: 10 },
+  altTitle: { fontFamily: fonts.extrabold, fontSize: 11.5 },
+  altGenre: { fontFamily: fonts.regular, fontSize: 10 },
+  ghostButton: { fontFamily: fonts.extrabold, fontSize: 14 },
   // Profile (task "Valores (MVP, del HTML)"): name Sora 800 19 px; stat number 22 px 800, label
   // 11 px 600; section titles 13 px 700; history title
   // 14 px and meta 11.5 px. The rest follows the prototype's #view-perfil.
@@ -239,6 +270,33 @@ export const layout = {
     thumbShadow: { offsetY: 4, blur: 14 },
     thumbGlowBlur: 24,
   },
+  // Suggest result (task "Result screen"; spacing from feelo-app.html): hero poster 140 high with a
+  // 150° gradient (CSS convention) and a bottom fade from 40 %; alternatives 100 wide, poster 64.
+  result: {
+    gap: 12,
+    posterHeight: 140,
+    posterGradientAngle: 150,
+    posterFadeStops: [0.4, 1],
+    badgeInset: 11,
+    badgePadding: { vertical: 6, horizontal: 11 },
+    bodyPadding: { top: 13, horizontal: 16, bottom: 15 },
+    titleGap: { top: 2, bottom: 6 },
+    chipGap: 7,
+    chipPadding: { vertical: 5, horizontal: 10 },
+    watchGap: 12,
+    watchPadding: 14,
+    watchShadow: { offsetY: 10, blur: 24 },
+    attributionGap: 8,
+    altGap: 9,
+    altCardWidth: 100,
+    altPosterHeight: 64,
+    altBadgeInset: { bottom: 4, right: 5 },
+    altBadgePadding: { vertical: 2, horizontal: 6 },
+    altInfoPadding: { top: 7, horizontal: 8, bottom: 9 },
+    altHeadPadding: 3,
+    buttonGap: 9,
+    ghostPadding: 13,
+  },
   // Ambient light behind the tabs (task "Values (MVP)"). Sizes and offsets in vmax.
   ambient: {
     // vmax = max(screen width, screen height) / 100.
@@ -336,6 +394,17 @@ export const motion = {
   duelEntry: { scale: 0.94, delays: [50, 160] },
   // Press feedback of the intent and duel cards, with motion.spring over duration.press.
   cardPress: { intent: 0.97, duel: 0.965 },
+  // Suggest result (task "Result screen"): the hero enters with motion.spring over 0.55 s (scale
+  // from heroScale + opacity); alternatives rise one after another, stagger × index ms apart. The
+  // platform button reads "Abriendo …" for opening ms.
+  result: {
+    heroEntry: 550,
+    heroScale: 0.97,
+    altEntry: 500,
+    altOffsetY: 14,
+    stagger: 60,
+    opening: 1400,
+  },
 } as const
 
 // Ambient light colour (task "Values (MVP)"), HSL. amb1 = hsl(h, s, l);

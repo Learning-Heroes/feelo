@@ -73,6 +73,23 @@ describe('SuggestStage', () => {
     }
   })
 
+  it('el_paso_4_muestra_el_resultado', async () => {
+    const before = await flowAt(3)
+    const { unmount } = await render(<SuggestStage flow={before.current} steps={SUGGEST_STEPS} />, { wrapper: Root })
+    // No time chosen yet: the result screen has no body.
+    expect(within(stepScreen(4)).queryByTestId('result-hero')).toBeNull()
+    await unmount()
+
+    const flow = await flowAt(4)
+    await render(<SuggestStage flow={flow.current} steps={SUGGEST_STEPS} />, { wrapper: Root })
+
+    const result = within(stepScreen(4))
+    expect(result.getByTestId('result-hero')).toBeOnTheScreen()
+    expect(result.getByText('Top match')).toBeOnTheScreen()
+    expect(result.getByRole('button', { name: 'Cambiar mood' })).toBeOnTheScreen()
+    expect(result.getByRole('button', { name: 'Empezar de nuevo' })).toBeOnTheScreen()
+  })
+
   it('solo_la_activa_recibe_toques', async () => {
     const flow = await flowAt(2)
 
