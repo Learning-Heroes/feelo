@@ -5,6 +5,7 @@ import { FormatStep } from '@/features/suggest/FormatStep'
 import { IntentStep } from '@/features/suggest/IntentStep'
 import { MoodGrid } from '@/features/suggest/MoodGrid'
 import { type StepPlacement, type SuggestStepTexts, SuggestStepScreen } from '@/features/suggest/SuggestStepScreen'
+import { TimeStep } from '@/features/suggest/TimeStep'
 import type { SuggestFlow } from '@/features/suggest/useSuggestFlow'
 
 export interface SuggestStageProps {
@@ -19,12 +20,13 @@ function placementOf(index: number, step: number): StepPlacement {
   return index < step ? 'previous' : 'next'
 }
 
-/** Body of each step; the time step and the result are filled by their own tasks. */
+/** Body of each step; the result is filled by its own task. */
 function stepBody(index: number, flow: SuggestFlow) {
   const active = index === flow.state.step
   if (index === 0) return <MoodGrid mood={flow.state.mood} onConfirm={flow.confirmMood} />
   if (index === 1) return <IntentStep mood={flow.state.mood} onChoose={flow.chooseIntent} active={active} />
   if (index === 2) return <FormatStep onChoose={flow.chooseFormat} active={active} />
+  if (index === 3) return <TimeStep time={flow.state.time} onConfirm={flow.confirmTime} active={active} />
   return null
 }
 

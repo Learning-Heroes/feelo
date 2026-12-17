@@ -58,6 +58,13 @@ export const colors = {
   duelSubtitle: 'rgba(255,255,255,.75)',
   vsFill: 'rgba(255,255,255,.06)',
   vsBorder: 'rgba(255,255,255,.1)',
+  // Suggest step 4 (task "Valores (MVP)"): big value glow, track gradient (left → right), thumb
+  // border, drop shadow and glow. The thumb sphere is white → lavanda → violetaDeep.
+  timeValueGlow: 'rgba(139,124,246,.4)',
+  timeTrack: ['rgba(139,124,246,.7)', 'rgba(255,255,255,.12)'],
+  timeThumbBorder: 'rgba(255,255,255,.7)',
+  timeThumbShadow: 'rgba(0,0,0,.4)',
+  timeThumbGlow: 'rgba(139,124,246,.55)',
 } as const
 
 export const radius = {
@@ -107,6 +114,9 @@ export const typography = {
   duelTitle: { fontFamily: fonts.extrabold, fontSize: 20 },
   duelSubtitle: { fontFamily: fonts.regular, fontSize: 12.5 },
   vs: { fontFamily: fonts.extrabold, fontSize: 12, letterSpacing: 1.2 },
+  // Suggest step 4: big value Sora 800 40 px with -3 % tracking; scale Sora 600 11.5 px.
+  timeValue: { fontFamily: fonts.extrabold, fontSize: 40, letterSpacing: -1.2 },
+  timeScale: { fontFamily: fonts.semibold, fontSize: 11.5 },
 } as const
 
 export const layout = {
@@ -185,6 +195,19 @@ export const layout = {
     shadow: { offsetY: 16, blur: 36 },
     sheenStops: [0, 0.3, 1],
     vsPadding: { vertical: 5, horizontal: 13 },
+  },
+  // Suggest step 4 (task "Valores (MVP)"): glass box (column gap, padding 28 × 24), value glow
+  // blur and the button's top margin.
+  timeBox: { gap: 26, paddingVertical: 28, paddingHorizontal: 24, valueGlowBlur: 26, buttonGap: 12 },
+  // Time slider: track height and radius; thumb size, radial gradient (centre 35 % / 30 %, stops
+  // white → lavanda at 40 % → violetaDeep), drop shadow and glow. Hit area = touchTarget.
+  timeSlider: {
+    trackHeight: 6,
+    trackRadius: 3,
+    thumb: 32,
+    thumbGradient: { cx: '35%', cy: '30%', offsets: [0, 0.4, 1] },
+    thumbShadow: { offsetY: 4, blur: 14 },
+    thumbGlowBlur: 24,
   },
   // Ambient light behind the tabs (task "Values (MVP)"). Sizes and offsets in vmax.
   ambient: {
@@ -267,6 +290,14 @@ export const ambient = {
   initial: [250, 85, 73],
   amb2: { hueShift: 30, saturation: 0.8, lightness: 0.6 },
   hueTurn: 360,
+} as const
+
+// Suggest step 4 available time, in minutes (task "Rango"). max means "3 h or more".
+export const timeRange = {
+  min: 15,
+  max: 190,
+  step: 5,
+  initial: 90,
 } as const
 
 // Glass surface variants: tint for the blur fallback, solid for Reduce Transparency.

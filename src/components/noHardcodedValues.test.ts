@@ -33,6 +33,10 @@ const SCANNED = [
   `${SUGGEST_DIR}FormatStep.tsx`,
   `${SUGGEST_DIR}IntentIcon.tsx`,
   `${SUGGEST_DIR}targetMood.ts`,
+  // Suggest step 4 (criterion 8): TimeSlider here; TimeStep and formatTime are in SUGGEST_DIR.
+  'src/components/TimeSlider.tsx',
+  `${SUGGEST_DIR}TimeStep.tsx`,
+  `${SUGGEST_DIR}formatTime.ts`,
 ]
 
 const isTest = (path: string) => /\.test\.tsx?$/.test(path)
