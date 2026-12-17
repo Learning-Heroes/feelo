@@ -44,9 +44,6 @@
       "Bash(git switch:*)",
       "Bash(git checkout -b:*)",
       "mcp__notion",
-      "CronCreate",
-      "CronList",
-      "CronDelete",
       "mcp__supabase"
     ],
     "deny": [

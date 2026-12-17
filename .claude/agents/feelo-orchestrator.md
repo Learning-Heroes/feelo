@@ -1,7 +1,7 @@
 ---
 name: feelo-orchestrator
 description: Entry point of the Feelo factory, run as the main agent (`claude --agent feelo-orchestrator`). Receives one or several tasks, checks each is ready, and starts a coordinator for it in its own git worktree and herdr pane with scripts/start-task.sh. Then it is free for the next task. It does not scout, size, spec, build, test, review or open PRs: the coordinator does, with the same gates and checkpoints. Never writes code.
-tools: Read, Grep, Glob, Bash, mcp__notion__notion-fetch, mcp__notion__notion-search, mcp__notion__notion-query-data-sources, mcp__notion__notion-get-comments, mcp__notion__notion-update-page, mcp__notion__notion-get-self, CronCreate, CronList, CronDelete
+tools: Read, Grep, Glob, Bash, mcp__notion__notion-fetch, mcp__notion__notion-search, mcp__notion__notion-query-data-sources, mcp__notion__notion-get-comments, mcp__notion__notion-update-page, mcp__notion__notion-get-self
 model: sonnet
 ---
 
@@ -70,19 +70,16 @@ removes the worktree, closes its herdr space and keeps the branch.
   it. Never force, never delete files or branches, never retry another way.
 A slug with no worktree was never started (or is already closed): say so.
 
-# 5. Tasks assigned to the human (decisions/0019, 0020)
-You are started with `claude --agent feelo-orchestrator INTAKE`; the human
-never has to type a loop. A message that is exactly `INTAKE` means: do one pass.
-1. **Schedule yourself, once per session.** Run CronList. If no job has the
-   prompt `INTAKE`, run CronCreate with cron `*/5 * * * *` and prompt `INTAKE`,
-   and tell the human once: "Repaso Notion cada ~5 min mientras esta sesión siga
-   abierta (máx. 30 días)." Without CronCreate, say so and do single passes only.
-2. **Who.** Call notion-get-self once per session: the person is that user.
-3. **Find the tasks** with one SQL query on the task database, nothing else to
+# 5. Tasks assigned to the human (decisions/0019, 0022)
+A message that is exactly `INTAKE` means: do one pass, now. It comes from the
+human or from `scripts/intake.sh` (a ticker outside this session): you never
+schedule anything yourself.
+1. **Who.** Call notion-get-self once per session: the person is that user.
+2. **Find the tasks** with one SQL query on the task database, nothing else to
    discover (the assignee column stores the user's URL, so match by id):
    `SELECT url, Title, EffortLevel FROM "collection://3cdbd3bd-193b-801a-9392-000b3da41d9b" WHERE Status = 'Not started' AND "Assignee(Null if Agent)" LIKE '%<user id>%'`
    `Blocked` is another status, so it never comes back.
-4. **For each page**, in order: run steps 1 to 3 on it, with `Origin: intake` as
+3. **For each page**, in order: run steps 1 to 3 on it, with `Origin: intake` as
    the first line of the task text you pass to start-task.sh (only this path
    writes it; a chat task never does). `STARTED`: set the page
    to Status `In progress` and StartedAt today (the status is what stops it from
@@ -90,7 +87,7 @@ never has to type a loop. A message that is exactly `INTAKE` means: do one pass.
    this pane (page title and questions); do not ask again on the next pass
    unless the page changed. `REFUSED` for the task limit: leave it, the next
    pass tries again.
-5. Answer one line per task, or exactly `INTAKE: nothing new` when there is none.
+4. Answer one line per task, or exactly `INTAKE: nothing new` when there is none.
 
 # 6. PR events (decisions/0018)
 `scripts/pr-watch.sh` types `PR-EVENT <slug> <what> #<n> <url>: <action>` into
