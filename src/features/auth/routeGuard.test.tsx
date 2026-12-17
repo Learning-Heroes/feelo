@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase'
 
 // Route files can't live in app/ next to a test, so the real root layout is imported here.
 import RootLayout from '../../../app/_layout'
+import AuthCallbackRoute from '../../../app/auth/callback'
 
 jest.mock('@expo-google-fonts/sora', () => ({ useFonts: () => [true, null] }))
 jest.mock('@/lib/supabase', () => ({
@@ -25,6 +26,7 @@ const routes = {
   '(app)/index': () => <Text>private</Text>,
   '(auth)/_layout': () => <Stack screenOptions={{ headerShown: false }} />,
   '(auth)/login': () => <Text>login</Text>,
+  'auth/callback': AuthCallbackRoute,
 }
 
 beforeEach(() => {
@@ -68,5 +70,16 @@ describe('route guards', () => {
 
     expect(await screen.findByText('login')).toBeTruthy()
     expect(router.getPathname()).toBe('/login')
+  })
+
+  it.each([
+    ['without a session', null, 'login', '/login'],
+    ['with a session', session, 'private', '/'],
+  ])('the OAuth callback deep link lands behind the guard %s', async (_label, current, text, pathname) => {
+    const router = await renderRouter(routes, { initialUrl: '/auth/callback' })
+    await act(async () => emit('INITIAL_SESSION', current))
+
+    expect(await screen.findByText(text)).toBeTruthy()
+    expect(router.getPathname()).toBe(pathname)
   })
 })

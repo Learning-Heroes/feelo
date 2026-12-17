@@ -47,6 +47,13 @@ describe('mapAuthError', () => {
     expect(consoleError).toHaveBeenCalledWith(error)
   })
 
+  it('proveedor_deshabilitado_muestra_mensaje', () => {
+    expect(mapAuthError(new AuthApiError('Unsupported provider: provider is not enabled', 400, 'provider_disabled'))).toBe(
+      'Este método de acceso no está disponible. Prueba con email y contraseña.',
+    )
+    expect(consoleError).not.toHaveBeenCalled()
+  })
+
   it('a 5xx is not reported as offline', () => {
     expect(mapAuthError(new AuthRetryableFetchError('Bad gateway', 502))).toBe('Algo ha fallado. Inténtalo de nuevo.')
   })

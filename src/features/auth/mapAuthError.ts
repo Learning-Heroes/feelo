@@ -13,6 +13,7 @@ export function mapAuthError(error: unknown): string {
     if (error.status === 429 || RATE_LIMIT_CODES.has(error.code ?? '')) return errors.rateLimited
     if (error.code === 'invalid_credentials') return errors.invalidCredentials
     if (error.code === 'weak_password') return errors.weakPassword
+    if (error.code === 'provider_disabled') return errors.providerUnavailable
   }
   // Required by the task: unexpected errors are logged for debugging.
   // eslint-disable-next-line no-console
