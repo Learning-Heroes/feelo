@@ -72,8 +72,10 @@ grep -q 'Definition of Done' "$t/gh_body.txt"
 
 # the task file names its base as origin/main: accepted, and the PR goes to main
 echo 'export const a = 2' > src/a.ts
+mkdir -p jest; echo 'export const m = 1' > jest/mock.tsx   # a worker edits the Jest mocks: they ship with the PR
 printf '# Changelog\n\n## Unreleased\n\n- Added: the demo screen.\n- Changed: the demo.\n' > CHANGELOG.md
 out=$(run specs/demo.md origin/main)
 echo "$out" | grep -q '^OPENED: https://example.test/pr/1 (base main' || { echo "origin/main as base failed: $out"; exit 1; }
 grep -q -- '--base main --head feat/demo' "$t/gh_args.txt"
+git show --name-only --format= HEAD | grep -qx 'jest/mock.tsx' || { echo "jest/ not delivered"; exit 1; }
 echo "open-pr: ok"
