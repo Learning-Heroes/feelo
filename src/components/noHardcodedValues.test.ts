@@ -28,6 +28,11 @@ const SCANNED = [
   `${SUGGEST_DIR}SuggestStage.tsx`,
   `${SUGGEST_DIR}SuggestStepScreen.tsx`,
   `${SUGGEST_DIR}useSuggestFlow.ts`,
+  // Suggest steps 2 and 3 (criterion 11).
+  `${SUGGEST_DIR}IntentStep.tsx`,
+  `${SUGGEST_DIR}FormatStep.tsx`,
+  `${SUGGEST_DIR}IntentIcon.tsx`,
+  `${SUGGEST_DIR}targetMood.ts`,
 ]
 
 const isTest = (path: string) => /\.test\.tsx?$/.test(path)
