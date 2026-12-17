@@ -75,6 +75,11 @@ export const colors = {
   watchHighlight: 'rgba(255,255,255,.35)',
   ghostFill: 'rgba(255,255,255,.06)',
   altBadgeFill: 'rgba(0,0,0,.5)',
+  // Profile (task "Valores (MVP, del HTML)"): border of an active platform toggle.
+  platformOnBorder: 'rgba(139,124,246,.45)',
+  // Discover card top pills, CLIP and duration (prototype .live / .dur): fill and 1 px border.
+  clipPillFill: 'rgba(0,0,0,.45)',
+  clipPillBorder: 'rgba(255,255,255,.15)',
 } as const
 
 export const radius = {
@@ -97,6 +102,7 @@ export const spacing = {
 export const fonts = {
   regular: 'Sora_400Regular',
   semibold: 'Sora_600SemiBold',
+  bold: 'Sora_700Bold',
   extrabold: 'Sora_800ExtraBold',
 } as const
 
@@ -148,6 +154,28 @@ export const typography = {
   altTitle: { fontFamily: fonts.extrabold, fontSize: 11.5 },
   altGenre: { fontFamily: fonts.regular, fontSize: 10 },
   ghostButton: { fontFamily: fonts.extrabold, fontSize: 14 },
+  // Profile (task "Valores (MVP, del HTML)"): name Sora 800 19 px; stat number 22 px 800, label
+  // 11 px 600; section titles 13 px 700; history title
+  // 14 px and meta 11.5 px. The rest follows the prototype's #view-perfil.
+  profileName: { fontFamily: fonts.extrabold, fontSize: 19 },
+  profileHandle: { fontFamily: fonts.regular, fontSize: 12.5 },
+  statValue: { fontFamily: fonts.extrabold, fontSize: 22 },
+  statLabel: { fontFamily: fonts.semibold, fontSize: 11 },
+  sectionTitle: { fontFamily: fonts.bold, fontSize: 13 },
+  platformName: { fontFamily: fonts.semibold, fontSize: 12.5 },
+  platformInitial: { fontFamily: fonts.extrabold, fontSize: 11 },
+  historyTitle: { fontFamily: fonts.semibold, fontSize: 14 },
+  historyMeta: { fontFamily: fonts.regular, fontSize: 11.5 },
+  historyEmoji: { fontSize: 20 },
+  historyEmpty: { fontFamily: fonts.regular, fontSize: 13 },
+  planTitle: { fontFamily: fonts.extrabold, fontSize: 16 },
+  planBadge: { fontFamily: fonts.extrabold, fontSize: 11 },
+  planText: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18.75 },
+  settingsRow: { fontFamily: fonts.semibold, fontSize: 14 },
+  chevron: { fontFamily: fonts.regular, fontSize: 16 },
+  // Discover card top pills: CLIP 11.5 px / 700, duration 11.5 px / 600.
+  clipBadge: { fontFamily: fonts.semibold, fontSize: 11.5, fontWeight: '700' },
+  clipDuration: { fontFamily: fonts.semibold, fontSize: 11.5, fontWeight: '600' },
 } as const
 
 export const layout = {
@@ -155,6 +183,8 @@ export const layout = {
   progressHeight: 3,
   platformDot: 8,
   clipAspectRatio: 16 / 9,
+  // Discover card top pills: row inset from the clip's top and sides, CLIP dot size, padding.
+  clipPill: { inset: 14, dot: 7, paddingY: 6, badgePaddingX: 11, durationPaddingX: 10 },
   // Minimum touch target (a11y).
   touchTarget: 44,
   // Suggest flow progress dots: off size, on width and gap.
@@ -287,6 +317,31 @@ export const layout = {
         { offset: 1, opacity: 1 },
       ],
     },
+  },
+  // Profile (task "Valores (MVP, del HTML)"): avatar 62, inactive platform opacity 0.45, history
+  // thumb 44 radius 12, left reaction rotated 180°. Gaps and paddings from the prototype.
+  profile: {
+    gap: 12,
+    cardPadding: 16,
+    headerGap: 14,
+    avatar: 62,
+    statsGap: 10,
+    statPadding: { vertical: 14, horizontal: 6 },
+    platformGrid: { gap: 9, padding: 14 },
+    platformToggle: { gap: 7, paddingVertical: 8, paddingLeft: 8, paddingRight: 13, offOpacity: 0.45 },
+    platformInitial: 24,
+    historyItem: { gap: 12, paddingVertical: 11, paddingHorizontal: 14 },
+    historyThumb: { size: 44, radius: 12, start: { x: 0, y: 0 }, end: { x: 1, y: 1 } },
+    historyEmptyPadding: 20,
+    reactionIcon: 22,
+    reactionLeftRotate: '180deg',
+    planTitleGap: 5,
+    badgePadding: { vertical: 5, horizontal: 10 },
+    settingsRow: { gap: 12, paddingVertical: 13, paddingHorizontal: 15 },
+    settingsIconBox: { size: 30, radius: 9 },
+    settingsIcon: 17,
+    // Darker band of the card icon (HTML opacity .6).
+    cardCutoutOpacity: 0.6,
   },
 } as const
 

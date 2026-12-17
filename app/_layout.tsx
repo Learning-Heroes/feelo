@@ -1,4 +1,4 @@
-import { Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold, useFonts } from '@expo-google-fonts/sora'
+import { Sora_400Regular, Sora_600SemiBold, Sora_700Bold, Sora_800ExtraBold, useFonts } from '@expo-google-fonts/sora'
 import { SplashScreen, Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
@@ -12,7 +12,7 @@ import { applyWebRootBackground } from '@/theme/webRootCss'
 SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts({ Sora_400Regular, Sora_600SemiBold, Sora_800ExtraBold })
+  const [fontsLoaded, fontError] = useFonts({ Sora_400Regular, Sora_600SemiBold, Sora_700Bold, Sora_800ExtraBold })
   const session = useAuthStore((state) => state.session)
   const isRestoring = useAuthStore((state) => state.isRestoring)
 
