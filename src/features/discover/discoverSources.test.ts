@@ -60,6 +60,23 @@ describe('discover sources', () => {
     expect(offences).toEqual([])
   })
 
+  it('sin_literales_en_clipcard', () => {
+    const clipCard = discoverFiles().find((file) => file.path === 'src/features/discover/ClipCard.tsx')
+    if (clipCard === undefined) throw new Error('ClipCard.tsx not found')
+
+    // Colours, and any non-zero number given to a size, position or font property (percentages
+    // of the card are not sizes).
+    const SIZE_LITERAL =
+      /\b(top|left|right|bottom|width|height|gap|padding\w*|margin\w*|border\w*(Width|Radius)|font(Size|Weight)|lineHeight|letterSpacing)\s*:\s*['"]?(?!0(?![.\d]))\d+(\.\d+)?(?![\d.%])/g
+    const offences = [
+      ...(clipCard.content.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []),
+      ...(clipCard.content.match(/\b(rgba?|hsla?)\(/g) ?? []),
+      ...(clipCard.content.match(SIZE_LITERAL) ?? []),
+    ]
+
+    expect(offences).toEqual([])
+  })
+
   it('sin_cliente_de_supabase_ni_fetch', () => {
     const offences = changeFiles()
       .filter((file) => /@\/lib\/supabase|\bfetch\(/.test(file.content))
