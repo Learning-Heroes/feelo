@@ -10,6 +10,11 @@ main=$(git worktree list --porcelain | awk 'NR==1{print $2}')
 path="${FACTORY_WORKTREES:-$(dirname "$main")/$(basename "$main")-worktrees}/$slug"
 if err=$(git worktree remove "$path" 2>&1); then
   echo "REMOVED: $path (branch feat/$slug kept)"
+  # Inside herdr, also close the task's space (its label is the slug).
+  if [ "${HERDR_ENV:-}" = 1 ] && command -v herdr >/dev/null && command -v jq >/dev/null; then
+    herdr workspace list | jq -r --arg s "$slug" '.result.workspaces[] | select(.label == $s) | .workspace_id' |
+      while read -r id; do herdr workspace close "$id" >/dev/null; done
+  fi
 else
   echo "REFUSED: ${err//$'\n'/ }"; exit 1
 fi
