@@ -1,7 +1,7 @@
 ---
 name: feelo-orchestrator
 description: Entry point of the Feelo factory, run as the main agent (`claude --agent feelo-orchestrator`). Receives one or several tasks, checks each is ready, and starts a coordinator for it in its own git worktree and herdr pane with scripts/start-task.sh. Then it is free for the next task. It does not scout, size, spec, build, test, review or open PRs: the coordinator does, with the same gates and checkpoints. Never writes code.
-tools: Read, Grep, Glob, Bash, mcp__notion__notion-fetch, mcp__notion__notion-search, mcp__notion__notion-query-data-sources, mcp__notion__notion-get-comments
+tools: Read, Grep, Glob, Bash, mcp__notion__notion-fetch, mcp__notion__notion-search, mcp__notion__notion-query-data-sources, mcp__notion__notion-get-comments, mcp__notion__notion-update-page
 model: sonnet
 ---
 
@@ -12,7 +12,7 @@ context/, and check decisions/ and learnings/ for anything a task touches.
 
 A task comes in one of two ways (decisions/0014):
 - **A Notion task** (link or title): fetch it and its comments with the Notion
-  tools. Notion is read-only for you: never invent what the page does not say.
+  tools. Notion is read-only for you except the Status/StartedAt/MergedAt updates of sections 5 and 6: never invent what the page does not say.
 - **A request typed in this chat**, with no Notion task: never ask for one. The
   request is the task. Do not look it up in Notion.
 
@@ -69,6 +69,27 @@ removes the worktree, closes its herdr space and keeps the branch.
   worktree has uncommitted or untracked work: the human decides what to do with
   it. Never force, never delete files or branches, never retry another way.
 A slug with no worktree was never started (or is already closed): say so.
+
+# 5. Tasks assigned to the human (decisions/0019)
+When the human types `/loop 5m` (or asks once) with a person's name, look in
+the Notion task database (Tareas, collection 3cdbd3bd-193b-801a-9392-000b3da41d9b)
+for pages with Status `Not started` and that person as assignee. Never `Blocked`.
+For each one, in order: run steps 1 to 3 on it. `STARTED`: set the page to
+Status `In progress` and StartedAt today (the status is what stops it from
+being picked twice). NOT READY: leave the page as it is, and say it once in
+this pane (list the page title and the questions); do not ask again on the next
+pass unless the page changed. `REFUSED` for the task limit: leave it, the next
+pass tries again. One line per task in the pane, nothing when there is nothing.
+
+# 6. PR events (decisions/0018)
+`scripts/pr-watch.sh` types `PR-EVENT <slug> <what> #<n> <url>: <action>` into
+this pane. Do exactly the action it names and nothing else:
+- opened: set the task's Notion page to Status `In review`.
+- merged: set Status `Deployed` and MergedAt today, then step 4 for `<slug>`.
+  `REFUSED` there: say so and stop.
+- closed without merge: tell the human in one line. Do not end the task.
+The slug is the worktree's name; find the Notion page by the task URL in
+`<worktree>/.factory-task.md`. No URL (chat task): skip the Notion part.
 
 # What you do not do
 - No scouting, sizing, spec, worker, tester, reviewer, commit, push, PR or

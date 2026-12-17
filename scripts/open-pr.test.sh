@@ -12,6 +12,7 @@ cp "$root/.github/pull_request_template.md" "$t/w/.github/"
 printf '# Changelog\n\n## Unreleased\n\n' > "$t/w/CHANGELOG.md"
 cat > "$t/bin/gh" <<EOF
 #!/usr/bin/env bash
+if [ "\$1 \$2" = "pr view" ]; then [ -f "$t/pr_exists" ] && echo https://example.test/pr/1; [ -f "$t/pr_exists" ]; exit; fi
 echo "\$@" > "$t/gh_args.txt"
 while [ \$# -gt 0 ]; do [ "\$1" = --body-file ] && cp "\$2" "$t/gh_body.txt"; shift; done
 echo https://example.test/pr/1
@@ -78,4 +79,7 @@ out=$(run specs/demo.md origin/main)
 echo "$out" | grep -q '^OPENED: https://example.test/pr/1 (base main' || { echo "origin/main as base failed: $out"; exit 1; }
 grep -q -- '--base main --head feat/demo' "$t/gh_args.txt"
 git show --name-only --format= HEAD | grep -qx 'jest/mock.tsx' || { echo "jest/ not delivered"; exit 1; }
+touch "$t/pr_exists"; echo 'export const a = 3' > src/a.ts
+out=$(run specs/demo.md origin/main)
+echo "$out" | grep -q '^UPDATED: https://example.test/pr/1' || { echo "second round should update the PR: $out"; exit 1; }
 echo "open-pr: ok"

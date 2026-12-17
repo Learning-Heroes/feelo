@@ -56,6 +56,11 @@ if [ "${HERDR_ENV:-}" = 1 ] && command -v herdr >/dev/null && command -v jq >/de
   [ -n "$pane" ] || pane=$(herdr pane list --workspace "$ws" | jq -r '[.. | .pane_id? // empty][0] // empty')
   [ -n "$pane" ] || refuse "herdr returned no pane in workspace $ws (the worktree is kept at $path)."
   herdr pane run "$pane" "$cmd" >/dev/null
+  # One PR watcher for all tasks (decisions/0018): start it if it is not running.
+  pidf=$(git rev-parse --path-format=absolute --git-common-dir)/factory-pr-watch.pid
+  if [ -x "$main/scripts/pr-watch.sh" ] && ! kill -0 "$(cat "$pidf" 2>/dev/null)" 2>/dev/null; then
+    (cd "$main" && nohup scripts/pr-watch.sh >"$root/.pr-watch.log" 2>&1 & echo $! > "$pidf")
+  fi
   echo "STARTED: $branch in $path (herdr space $slug, pane $pane)"
 else
   echo "STARTED: $branch in $path"
