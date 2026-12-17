@@ -85,7 +85,7 @@ Full model: [Modelo de dominio](https://app.notion.com/p/3c6bd3bd193b8041b148e0a
 
 Process: [Metodología de trabajo](https://app.notion.com/p/3cdbd3bd193b80eb920ec3a2d2de61fa) · task format: [Definición de tarea](https://app.notion.com/p/3c6bd3bd193b80218f87cdfa1dba7165).
 
-1. A task lives in the Notion task board. Without acceptance criteria and test cases it is not ready: don't start it.
+1. A task lives in the Notion task board, or is a request typed in chat (decisions/0014). Without acceptance criteria and test cases it is not ready: for a chat request the agent drafts them and the human confirms them before anything starts.
 2. Derive the spec as an OpenSpec change (`/opsx:propose` → `openspec/changes/<name>/`) → **a human reviews it before any code**. Implement with `/opsx:apply`, archive with `/opsx:archive` before the PR.
 3. Write the tests from the task's test cases; confirm they fail. Implement until green.
 4. One branch and one PR per task (`feat/…`, `fix/…`, `docs/…`, `chore/…`), Conventional Commits, PR linking task and spec.

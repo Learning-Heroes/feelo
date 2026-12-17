@@ -65,10 +65,10 @@ body=$(mktemp)
   echo "## Tarea y spec"
   echo
   if [ -n "$spec" ]; then
-    echo "- Tarea (Notion): $(grep -m1 '^- Task:' "$spec" | sed -E 's/^- Task:[[:space:]]*//')"
+    echo "- Tarea: $(grep -m1 '^- Task:' "$spec" | sed -E 's/^- Task:[[:space:]]*//')"
     echo "- Spec: \`$spec\`"
   else
-    echo "- Tarea (Notion): sin spec (menos de 3 SP)"
+    echo "- Tarea: sin spec (menos de 3 SP)"
   fi
   echo
   echo "## Qué hace este PR"

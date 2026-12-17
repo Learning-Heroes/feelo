@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Do two tasks in flight plan to change the same file? Compares the "Planned changes" of this spec with the
 # specs of the other worktrees (decisions/0013). Code, not judgement: same path or not.
-# Usage: scripts/check-overlap.sh specs/<slug>.md      Exit 0 = NO OVERLAP, 1 = OVERLAP lines, 2 = bad input.
+# Information for the human at checkpoint 1, never a gate (decisions/0015): a shared file is usually a
+# trivial merge. Usage: scripts/check-overlap.sh specs/<slug>.md      Exit 0 = report, 2 = bad input.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 mine="${1:-}"; [ -f "$mine" ] || { echo "REFUSED: give the spec path."; exit 2; }
@@ -24,5 +25,4 @@ while read -r key val; do
               done ;;
   esac
 done < <(git worktree list --porcelain)
-[ "$found" = 1 ] && exit 1
-echo "NO OVERLAP"
+[ "$found" = 1 ] || echo "NO OVERLAP"

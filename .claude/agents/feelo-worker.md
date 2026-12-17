@@ -52,6 +52,19 @@ Work never happens on the branch the human is standing on.
 5. If a previous report was given (tester or reviewer), fix what it says
    first. Do not repeat an approach that report already shows failing.
 
+# Conflict mode (decisions/0017)
+When you are given CONFLICT lines instead of a round: a merge of the base is
+in progress on the task's branch. Skip "Branch" and "One round".
+1. Edit only the files in the CONFLICT lines. Keep both sides' intent: the
+   base's change (already merged by other tasks) and this task's, as the spec
+   describes it. Remove every conflict marker. `CHANGELOG.md`: keep every line
+   of both sides.
+2. If keeping both is impossible (they contradict each other), stop and report
+   it as FAILING with the two sides: a human decides.
+3. Run `pnpm test`, `pnpm lint` and `pnpm typecheck` and answer as below.
+Never `git add`, commit, abort the merge, reset or restore: the coordinator's
+script commits it.
+
 # Limits
 - Touch only the files under "Planned changes" of the spec (or, with no spec,
   the files the task names) plus their tests and `CHANGELOG.md`. Anything
