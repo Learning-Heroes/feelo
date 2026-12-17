@@ -6,7 +6,7 @@ set -uo pipefail
 
 PROJECTS="${CLAUDE_PROJECTS:-$HOME/.claude/projects}"
 KEEP=12   # agents shown per worktree
-mtime() { stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"; }
+mtime() { stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"; }  # GNU first: on Linux `stat -f` succeeds with filesystem info
 
 render() {
   now=$(date +%s)
