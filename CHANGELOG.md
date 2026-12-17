@@ -6,6 +6,7 @@ words. The worker writes it, the reviewer checks it. Format: Keep a Changelog.
 ## Unreleased
 
 ### Added
+- Suggest result: after the 4 taps you get your match on a card (poster, "Top match", % match, chips and why it fits your mood) with a "Ver en {plataforma}" button that briefly reads "Abriendo…", up to 5 alternatives you can tap to swap in, and "Cambiar mood" / "Empezar de nuevo"; the ranking is a mock until the real algorithm arrives.
 - Suggest step 4: say how much time you have with a slider from 15 min to "3 h o más" (starts at 1 h 30 min, moves in 5-minute steps, by dragging, tapping the track or with VoiceOver up/down); "Buscar mi match" saves it and moves on, and the slider remembers your last choice when you redo your mood.
 - Login and Register have a "Continuar con Google" button: you sign in with your Google account in the browser and come back to the app signed in; Google accounts get a username automatically.
 - Discover: a deck of clips you swipe in four directions (up loved, right liked, left disliked, down not seen), with a coloured label while you drag, a toast confirming your reaction and a counter; the deck is endless for now (mock data).
