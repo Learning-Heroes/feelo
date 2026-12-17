@@ -60,6 +60,11 @@ files=$(git diff --name-only "origin/$base...HEAD" 2>/dev/null | wc -l | tr -d '
 
 git push -q -u origin "$branch"
 
+# A PR already open for this branch (a round after review or CI): the push above is the update.
+if url=$(gh pr view "$branch" --json url,state -q 'select(.state == "OPEN") | .url' 2>/dev/null) && [ -n "$url" ]; then
+  echo "UPDATED: $url (pushed $branch)"; exit 0
+fi
+
 body=$(mktemp)
 {
   echo "## Tarea y spec"
