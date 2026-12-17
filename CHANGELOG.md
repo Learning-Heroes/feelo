@@ -6,6 +6,7 @@ words. The worker writes it, the reviewer checks it. Format: Keep a Changelog.
 ## Unreleased
 
 ### Added
+- Profile tab: your avatar and name, Valorados / Me encantó / Por ver counters, your platforms as switches you can turn on and off (Netflix, Prime and Disney+ on to start), a "Visto recientemente" list, the Feelo Pro plan card and five settings rows; all with mock data for now, and the settings rows (including "Cerrar sesión") don't do anything yet.
 - Suggest step 4: say how much time you have with a slider from 15 min to "3 h o más" (starts at 1 h 30 min, moves in 5-minute steps, by dragging, tapping the track or with VoiceOver up/down); "Buscar mi match" saves it and moves on, and the slider remembers your last choice when you redo your mood.
 - Login and Register have a "Continuar con Google" button: you sign in with your Google account in the browser and come back to the app signed in; Google accounts get a username automatically.
 - Discover: a deck of clips you swipe in four directions (up loved, right liked, left disliked, down not seen), with a coloured label while you drag, a toast confirming your reaction and a counter; the deck is endless for now (mock data).

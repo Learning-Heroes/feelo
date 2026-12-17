@@ -5,9 +5,11 @@ import { readSourceFiles } from '@/testing/readSourceFiles'
 // Suggest flow (criterion 14): the same holds for src/features/suggest/ and PrimaryButton.
 // Mood grid (criterion 14): MoodGrid is covered by SUGGEST_DIR; MoodFace is listed here.
 // Ambient light (criterion 11): AmbientLight, useAmbient and the screens it made transparent.
+// Profile (criterion 8): every source of src/features/profile/; opacity and font weight checked too.
 const SUGGEST_DIR = 'src/features/suggest/'
 const HOOKS_DIR = 'src/hooks'
 const DISCOVER_DIR = 'src/features/discover'
+const PROFILE_DIR = 'src/features/profile/'
 
 const SCANNED = [
   'src/components/GlassTabBar.tsx',
@@ -37,6 +39,15 @@ const SCANNED = [
   'src/components/TimeSlider.tsx',
   `${SUGGEST_DIR}TimeStep.tsx`,
   `${SUGGEST_DIR}formatTime.ts`,
+  // Profile view (criterion 8).
+  `${PROFILE_DIR}ProfileScreen.tsx`,
+  `${PROFILE_DIR}ProfileHeader.tsx`,
+  `${PROFILE_DIR}StatsRow.tsx`,
+  `${PROFILE_DIR}PlatformToggles.tsx`,
+  `${PROFILE_DIR}HistoryList.tsx`,
+  `${PROFILE_DIR}PlanCard.tsx`,
+  `${PROFILE_DIR}SettingsList.tsx`,
+  `${PROFILE_DIR}profileCopy.ts`,
 ]
 
 const isTest = (path: string) => /\.test\.tsx?$/.test(path)
@@ -52,14 +63,18 @@ const LITERALS: [string, RegExp][] = [
     // A style key (not a property access such as `tap.scale : 1`) set to a non-zero number.
     /(?<![.\w])(width|height|minWidth|minHeight|maxWidth|maxHeight|fontSize|lineHeight|letterSpacing|gap|padding\w*|margin\w*|top|bottom|left|right|offset[XY]|translate[XY]|scale)\s*:\s*-?(?!0(?![.\d]))\d/,
   ],
+  // A fractional opacity (0 and 1 are on/off states, not design values) and any font weight:
+  // the font family carries the weight.
+  ['opacity', /(?<![.\w])opacity\s*[:=]\s*\{?\s*\d*\.\d/],
+  ['font weight', /fontWeight\s*:/],
 ]
 
 function scannedFiles() {
-  return readSourceFiles('src/components', 'app/(app)/(tabs)', SUGGEST_DIR, HOOKS_DIR, DISCOVER_DIR).filter(
+  return readSourceFiles('src/components', 'app/(app)/(tabs)', SUGGEST_DIR, HOOKS_DIR, DISCOVER_DIR, PROFILE_DIR).filter(
     (file) =>
       SCANNED.includes(file.path) ||
       file.path.startsWith('app/(app)/(tabs)/') ||
-      (file.path.startsWith(SUGGEST_DIR) && !isTest(file.path)),
+      ((file.path.startsWith(SUGGEST_DIR) || file.path.startsWith(PROFILE_DIR)) && !isTest(file.path)),
   )
 }
 
