@@ -67,6 +67,9 @@ export const colors = {
   timeThumbGlow: 'rgba(139,124,246,.55)',
   // Profile (task "Valores (MVP, del HTML)"): border of an active platform toggle.
   platformOnBorder: 'rgba(139,124,246,.45)',
+  // Discover card top pills, CLIP and duration (prototype .live / .dur): fill and 1 px border.
+  clipPillFill: 'rgba(0,0,0,.45)',
+  clipPillBorder: 'rgba(255,255,255,.15)',
 } as const
 
 export const radius = {
@@ -139,6 +142,9 @@ export const typography = {
   planText: { fontFamily: fonts.regular, fontSize: 12.5, lineHeight: 18.75 },
   settingsRow: { fontFamily: fonts.semibold, fontSize: 14 },
   chevron: { fontFamily: fonts.regular, fontSize: 16 },
+  // Discover card top pills: CLIP 11.5 px / 700, duration 11.5 px / 600.
+  clipBadge: { fontFamily: fonts.semibold, fontSize: 11.5, fontWeight: '700' },
+  clipDuration: { fontFamily: fonts.semibold, fontSize: 11.5, fontWeight: '600' },
 } as const
 
 export const layout = {
@@ -146,6 +152,8 @@ export const layout = {
   progressHeight: 3,
   platformDot: 8,
   clipAspectRatio: 16 / 9,
+  // Discover card top pills: row inset from the clip's top and sides, CLIP dot size, padding.
+  clipPill: { inset: 14, dot: 7, paddingY: 6, badgePaddingX: 11, durationPaddingX: 10 },
   // Minimum touch target (a11y).
   touchTarget: 44,
   // Suggest flow progress dots: off size, on width and gap.

@@ -286,3 +286,19 @@ describe('ambient light tokens', () => {
     expect(motion.duration.reduceMotionFade).toBe(200)
   })
 })
+
+describe('clip pill tokens', () => {
+  it('tokens_de_pildoras_clip_coinciden_con_diseno', () => {
+    // Both pills: fill rgba(0,0,0,.45), 1 px border rgba(255,255,255,.15), pill radius
+    expect(colors.clipPillFill).toBe('rgba(0,0,0,.45)')
+    expect(colors.clipPillBorder).toBe('rgba(255,255,255,.15)')
+    expect(radius.pill).toBe(99)
+
+    // CLIP 11.5 px / 700, duration 11.5 px / 600
+    expect(typography.clipBadge).toEqual({ fontFamily: 'Sora_600SemiBold', fontSize: 11.5, fontWeight: '700' })
+    expect(typography.clipDuration).toEqual({ fontFamily: 'Sora_600SemiBold', fontSize: 11.5, fontWeight: '600' })
+
+    // Top row 14 from the edges, dot 7 × 7, padding 6 × 11 (CLIP) and 6 × 10 (duration)
+    expect(layout.clipPill).toEqual({ inset: 14, dot: 7, paddingY: 6, badgePaddingX: 11, durationPaddingX: 10 })
+  })
+})

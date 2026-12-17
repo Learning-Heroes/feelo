@@ -15,5 +15,8 @@ words. The worker writes it, the reviewer checks it. Format: Keep a Changelog.
 - Several tasks can now run at the same time: each one gets its own worktree, branch and terminal pane with a coordinator, the number in flight is capped, and two tasks that plan to change the same file are caught before the work starts.
 - Ambient light behind the whole app: two soft glows drift slowly and take the colour of your mood as you move the bubble in Suggest, keep it across tabs, and go back to violet when you start over (they stop drifting with Reduce Motion).
 
+### Changed
+- Discover: the clip's top pills now match the design: "● CLIP" with a lavender dot at the top left and "▶ 1:42" at the top right, both dark and translucent with a thin border.
+
 ### Fixed
 - Discover: the stacked cards are now opaque, so the text of the cards behind no longer shows through the top card.
