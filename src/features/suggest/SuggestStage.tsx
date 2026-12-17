@@ -1,6 +1,8 @@
 import { View } from 'react-native'
 import { StyleSheet } from 'react-native-unistyles'
 
+import { FormatStep } from '@/features/suggest/FormatStep'
+import { IntentStep } from '@/features/suggest/IntentStep'
 import { MoodGrid } from '@/features/suggest/MoodGrid'
 import { type StepPlacement, type SuggestStepTexts, SuggestStepScreen } from '@/features/suggest/SuggestStepScreen'
 import type { SuggestFlow } from '@/features/suggest/useSuggestFlow'
@@ -17,9 +19,12 @@ function placementOf(index: number, step: number): StepPlacement {
   return index < step ? 'previous' : 'next'
 }
 
-/** Body of each step; the steps after the mood grid are filled by their own tasks. */
+/** Body of each step; the time step and the result are filled by their own tasks. */
 function stepBody(index: number, flow: SuggestFlow) {
+  const active = index === flow.state.step
   if (index === 0) return <MoodGrid mood={flow.state.mood} onConfirm={flow.confirmMood} />
+  if (index === 1) return <IntentStep mood={flow.state.mood} onChoose={flow.chooseIntent} active={active} />
+  if (index === 2) return <FormatStep onChoose={flow.chooseFormat} active={active} />
   return null
 }
 

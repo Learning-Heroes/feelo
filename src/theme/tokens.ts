@@ -46,6 +46,18 @@ export const colors = {
   // the light show through.
   vignette: 'rgba(5,5,10,.7)',
   transparent: 'transparent',
+  // Suggest step 2 (task "Step 2 layout"): intent icon box fill.
+  intentIconBox: 'rgba(255,255,255,.08)',
+  // Suggest step 3 (task "Step 3"): duel card gradients, border, shadow, sheen overlay, subtitle
+  // and the "O" pill.
+  duelMovie: ['#8B7CF6', '#2a2150'],
+  duelSeries: ['#5b7ce0', '#1a2250'],
+  duelBorder: 'rgba(255,255,255,.13)',
+  duelShadow: 'rgba(0,0,0,.4)',
+  duelSheen: ['rgba(255,255,255,.12)', 'transparent', 'rgba(0,0,0,.4)'],
+  duelSubtitle: 'rgba(255,255,255,.75)',
+  vsFill: 'rgba(255,255,255,.06)',
+  vsBorder: 'rgba(255,255,255,.1)',
 } as const
 
 export const radius = {
@@ -86,6 +98,15 @@ export const typography = {
   // Mood grid axes (Sora 600 11.5 px) and state pill (Sora 800 17 px, tracking -1 %).
   moodAxis: { fontFamily: fonts.semibold, fontSize: 11.5 },
   moodPill: { fontFamily: fonts.extrabold, fontSize: 17, letterSpacing: -0.17 },
+  // Suggest step 2 intent cards: title Sora 800 16 px, subtitle 12.5 px.
+  intentTitle: { fontFamily: fonts.extrabold, fontSize: 16 },
+  intentSubtitle: { fontFamily: fonts.regular, fontSize: 12.5 },
+  // Suggest step 3 duel cards: emoji 38 px, title Sora 800 20 px, subtitle 12.5 px; "O" pill
+  // Sora 800 12 px with 10 % tracking.
+  duelEmoji: { fontSize: 38 },
+  duelTitle: { fontFamily: fonts.extrabold, fontSize: 20 },
+  duelSubtitle: { fontFamily: fonts.regular, fontSize: 12.5 },
+  vs: { fontFamily: fonts.extrabold, fontSize: 12, letterSpacing: 1.2 },
 } as const
 
 export const layout = {
@@ -143,6 +164,27 @@ export const layout = {
     browStroke: 2.2,
     closedEyes: ['M11 16q3 2 6 0', 'M23 16q3 2 6 0'],
     closedEyeStroke: 2.4,
+  },
+  // Suggest step 2 (task "Step 2 layout"): list gap, card row gap and padding, icon box and icon.
+  intentList: { gap: 12 },
+  intentCard: {
+    gap: 14,
+    paddingVertical: 17,
+    paddingHorizontal: 18,
+    iconBox: 50,
+    iconBoxRadius: 16,
+    icon: 26,
+  },
+  // Suggest step 3 (task "Step 3"): duel column gap, card size and shadow, gradient angle in
+  // degrees (CSS convention: 0 = to top, clockwise), sheen stops and the "O" pill padding.
+  duel: {
+    gap: 12,
+    maxHeight: 190,
+    padding: 18,
+    gradientAngle: 150,
+    shadow: { offsetY: 16, blur: 36 },
+    sheenStops: [0, 0.3, 1],
+    vsPadding: { vertical: 5, horizontal: 13 },
   },
   // Ambient light behind the tabs (task "Values (MVP)"). Sizes and offsets in vmax.
   ambient: {
@@ -209,6 +251,13 @@ export const motion = {
   // Brand book §9: "continuo, ligado al gesto". No duration: the face and colour are a pure
   // function of the bubble position and follow the finger with no tween.
   morph: { mode: 'continuous', drivenBy: 'gesture' },
+  // Suggest steps 2 and 3 entry with motion.spring: intent cards rise (opacity, translateY →
+  // 0), duel cards pop (opacity, scale → 1). Delays per card in ms, in order.
+  entry: { duration: 500 },
+  intentEntry: { offsetY: 20, delays: [50, 130, 210] },
+  duelEntry: { scale: 0.94, delays: [50, 160] },
+  // Press feedback of the intent and duel cards, with motion.spring over duration.press.
+  cardPress: { intent: 0.97, duel: 0.965 },
 } as const
 
 // Ambient light colour (task "Values (MVP)"), HSL. amb1 = hsl(h, s, l);

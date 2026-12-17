@@ -159,6 +159,12 @@ export function withTiming<T>(toValue: T, config?: TimingConfig): T {
   return toValue
 }
 
+// withDelay resolves to the animation it wraps at once (its target, as withTiming leaves it):
+// tests spy on it to read the delay and the wrapped target.
+export function withDelay<T>(_delayMs: number, animation: T): T {
+  return animation
+}
+
 // A sequence resolves to its last step.
 export const withSequence = <T,>(...animations: T[]) => animations[animations.length - 1]
 
