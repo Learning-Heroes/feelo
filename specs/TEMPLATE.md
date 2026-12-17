@@ -1,6 +1,6 @@
 # Spec — <short title>
 
-- Task: <link to the Notion task>
+- Task: <link to the Notion task, or "chat request YYYY-MM-DD">
 - Branch: `<feat|fix|chore>/<slug>`
 - Estimate: <N> SP (sum, factor by factor)
 - Status: draft <!-- draft → approved. Only a human changes this line. -->

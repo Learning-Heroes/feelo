@@ -4,7 +4,7 @@ How work reaches the repo and how it leaves it. Summarises `AGENTS.md` → Workf
 
 ## Where tasks come from
 
-The whole task system is the **Notion task board**, not this repo. Notion owns the task (status, owner, acceptance criteria, test cases); the repo owns the spec and the code.
+Tasks live on the **Notion task board**, not in this repo. Notion owns the task (status, owner, acceptance criteria, test cases); the repo owns the spec and the code. A request typed in chat is also a task (decisions/0014): the orchestrator drafts its criteria and test cases and the human confirms them; it then follows the same flow, with no Notion page.
 
 - Agents read tasks through the `notion` MCP (fetch, search, query, comments). Format: [Definición de tarea](https://app.notion.com/p/3c6bd3bd193b80218f87cdfa1dba7165).
 - A task **without acceptance criteria and test cases is not ready**: don't start it.
@@ -22,5 +22,5 @@ The whole task system is the **Notion task board**, not this repo. Notion owns t
 ## Roles in the factory
 
 - **Orchestrator** receives tasks, checks each is ready and starts a coordinator for it in its own worktree (`scripts/start-task.sh`). Never writes code.
-- **Coordinator** (one per task, in its worktree and herdr pane) sends scouts, estimates, picks the path, checks that no other task in flight plans the same files, runs the worker loop and opens the PR. Never writes code (decisions/0013).
+- **Coordinator** (one per task, in its worktree and herdr pane) sends scouts, estimates, picks the path, reports (never blocks on) files another task in flight also plans to change, runs the worker loop and opens the PR. Never writes code (decisions/0013).
 - **Scouts** report only what their focus (`code` or `risk`) asks. Read-only.

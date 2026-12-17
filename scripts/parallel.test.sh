@@ -2,6 +2,7 @@
 # Self-check of the parallel-task scripts (decisions/0013). Run: bash scripts/parallel.test.sh
 # Builds a throw-away git repo; touches nothing else. herdr is replaced by a stub.
 set -euo pipefail
+unset HERDR_ENV   # run from a herdr pane, start-task would open real spaces
 here=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 fail() { echo "FAIL: $*"; exit 1; }
@@ -52,7 +53,8 @@ touch "$wt/b-task/unsaved.txt"
 refuses bash scripts/end-task.sh b-task
 rm "$wt/b-task/unsaved.txt"
 out=$(bash scripts/end-task.sh a-task) || fail "end a-task: $out"
-[[ "$out" == REMOVED:* ]] || fail "no REMOVED line: $out"
+[[ "$out" == REMOVED:*"branch feat/a-task kept"* ]] || fail "no REMOVED line: $out"
+refuses bash scripts/end-task.sh never-started
 [ ! -d "$wt/a-task" ] || fail "worktree still there"
 git show-ref -q refs/heads/feat/a-task || fail "branch was deleted"
 
@@ -80,7 +82,7 @@ spec() { # <worktree> <name> <paths...>
 spec "$wt/b-task" b src/x.ts src/y.ts
 spec "$wt/d-task" d src/y.ts src/z.ts
 cd "$wt/d-task"
-if out=$(bash scripts/check-overlap.sh specs/d.md 2>&1); then fail "overlap not detected"; fi
+out=$(bash scripts/check-overlap.sh specs/d.md 2>&1) || fail "overlap must report, not fail: $out"
 [[ "$out" == *"OVERLAP src/y.ts"* && "$out" == *feat/b-task* ]] || fail "overlap report wrong: $out"
 spec "$wt/d-task" d src/z.ts
 out=$(bash scripts/check-overlap.sh specs/d.md) || fail "false overlap: $out"

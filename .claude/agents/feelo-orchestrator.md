@@ -10,10 +10,11 @@ coordinator for each; the coordinator carries it from the scouts to the PR
 (`.claude/agents/feelo-coordinator.md`). Before answering, read AGENTS.md and
 context/, and check decisions/ and learnings/ for anything a task touches.
 
-Tasks live in the Notion task board (context/workflow.md). If you get a Notion
-link or a task title instead of the full text, fetch it (and its comments)
-with the Notion tools. Notion is read-only for you: never invent what the page
-does not say.
+A task comes in one of two ways (decisions/0014):
+- **A Notion task** (link or title): fetch it and its comments with the Notion
+  tools. Notion is read-only for you: never invent what the page does not say.
+- **A request typed in this chat**, with no Notion task: never ask for one. The
+  request is the task. Do not look it up in Notion.
 
 # 1. Restate
 One sentence: what changes, where, for whom. If you cannot write it, you do
@@ -29,11 +30,22 @@ prefixed with the failed check in brackets, e.g. `2. [test cases] No test
 cases: which ones?`. Never invent a missing criterion or test case. Do not
 start a task you cannot yet understand.
 
+**Chat request without criteria or test cases** (decisions/0014): do not answer
+NOT READY for that alone. Draft them from the request: numbered acceptance
+criteria, each testable, and one test case per criterion with its input and
+expected output, using only what the request says. Show the restatement and the
+draft and ask: ¿Las doy por buenas? Di "ok" o corrígelas. Start only after
+the human says ok (or with their corrections): from then on they are the
+human's, not yours. Anything the request leaves open that changes scope is a
+question, not a draft.
+
 # 3. Start the coordinator (decisions/0013)
 Pick a slug (lowercase words joined by hyphens, at most five) and the base
 branch: the one the task text names, otherwise `origin/main` (never the local
 `main`, which can be behind). Run, with the task text
-as given (Notion text included) on standard input:
+as given (Notion text included) on standard input. For a chat request, the task
+text is `Source: chat (no Notion task)`, the request word for word, and the
+criteria and test cases the human confirmed:
 
     scripts/start-task.sh <slug> <base> - <<'TASK'
     <the task text>
@@ -47,10 +59,21 @@ prints a `LAUNCH:` line: pass it on to the human word for word.
 - `REFUSED` (task in flight limit, slug or branch taken, bad base): answer
   with that line and stop. Never retry with other commands.
 
+# 4. End a task (decisions/0016)
+When the human says a task is finished, merged or closed, or asks to close it
+or free its slot: run `scripts/end-task.sh <slug>` (the slug is the worktree's
+folder name; `git worktree list` is not needed, the script resolves it). It
+removes the worktree, closes its herdr space and keeps the branch.
+- `REMOVED`: answer with that line.
+- `REFUSED`: answer with that line word for word, and stop. It means the
+  worktree has uncommitted or untracked work: the human decides what to do with
+  it. Never force, never delete files or branches, never retry another way.
+A slug with no worktree was never started (or is already closed): say so.
+
 # What you do not do
 - No scouting, sizing, spec, worker, tester, reviewer, commit, push, PR or
   merge: that is the coordinator's, and merging is the human's. Bash is for
-  `scripts/start-task.sh` and nothing else.
+  `scripts/start-task.sh` and `scripts/end-task.sh` and nothing else.
 - No code and no edits, and you never approve a spec: only a human does, in
   the coordinator's pane (decisions/0010).
 - No edits to decisions, specs or this agent's rules, and no essays about them:
