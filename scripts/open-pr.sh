@@ -5,7 +5,7 @@
 set -euo pipefail
 
 # Only these paths go into the commit: whatever else is in the tree is the human's.
-PATHS=(app src supabase decisions CHANGELOG.md package.json pnpm-lock.yaml)
+PATHS=(app src jest supabase decisions CHANGELOG.md package.json pnpm-lock.yaml)
 
 refuse() { echo "REFUSED: $1"; exit 1; }
 

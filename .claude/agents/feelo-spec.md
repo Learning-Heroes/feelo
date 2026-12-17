@@ -24,7 +24,17 @@ specs/TEMPLATE.md first.
   and the exact inputs and outputs of each test case. Never write "the task's
   contract", "the table of the task" or "as in the task": that is a missing
   spec. If the task text you received does not contain something its criteria
-  depend on, put it under Risks as an open unknown and say what is missing.
+  depend on, apply "Decide by default" below before calling it an open unknown.
+- **Decide by default.** A gap in the task is yours to settle when it is a
+  naming, signature, token, internal structure, test placement or wording
+  detail: pick the option the code and AGENTS.md already point to, write it in
+  Risks under `Assumption:` (what you chose, why, who may change it) and carry
+  on. Raise it as an open unknown only when it changes scope, adds a dependency,
+  touches the schema or auth, or is product copy the task owner must write. The
+  human reads one list of assumptions and says "aprobada"; do not ask for a
+  decision you can default.
+- Planned changes include the test helpers the criteria need, `jest/` mocks
+  among them: a worker may not touch a file the spec did not plan.
 - Planned changes and criteria use the names from that section, so they
   cannot drift from the task.
 - Context and Planned changes use only what the scouts reported, with their
